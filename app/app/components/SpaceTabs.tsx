@@ -6,6 +6,8 @@ import { useWorkspace } from '../lib/store';
 import { t } from '../lib/i18n';
 import { Modal } from './ui';
 import { newSpace } from '../lib/seed';
+import { useBilling } from './billing';
+import { useToast } from './feedback';
 
 /** Tabbladen met spaces (bedrijven); elke space heeft eigen projecten, taken en tickets. */
 export default function SpaceTabs({ overview }: { overview: boolean }) {
@@ -13,6 +15,8 @@ export default function SpaceTabs({ overview }: { overview: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const [adding, setAdding] = useState(false);
+  const { billing } = useBilling();
+  const toast = useToast();
   const [name, setName] = useState('');
 
   // Blijf in hetzelfde onderdeel (bijv. Tickets); vanaf een detailpagina naar het overzicht.
@@ -42,7 +46,13 @@ export default function SpaceTabs({ overview }: { overview: boolean }) {
           </button>
         ))}
         {overview && (
-        <button className="tk-space-add" onClick={() => setAdding(true)} aria-label={t('Nieuwe space')} title={t('Nieuwe space')}>
+        <button
+          className="tk-space-add"
+          onClick={() =>
+            billing && ws.spaces.length >= billing.spacesLimit
+              ? toast(t('Je pakket heeft maximaal {n} spaces. Kies een groter pakket onder Abonnement.', { n: billing.spacesLimit }), 'error')
+              : setAdding(true)
+          } aria-label={t('Nieuwe space')} title={t('Nieuwe space')}>
           +
         </button>
         )}

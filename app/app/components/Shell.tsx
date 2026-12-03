@@ -12,6 +12,7 @@ import ThemeToggle, { useApplyStoredTheme } from './ThemeToggle';
 import { t } from '../lib/i18n';
 import AppLangSwitch from './AppLangSwitch';
 import SpaceTabs from './SpaceTabs';
+import { useBilling } from './billing';
 
 const NAV = [
   { href: '/app', label: 'Dashboard', icon: 'M3 10l9-7 9 7v10a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1V10z' },
@@ -21,10 +22,12 @@ const NAV = [
   { href: '/app/tickets', label: 'Tickets', icon: 'M3 8a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 000-4V8z' },
   { href: '/app/documenten', label: 'Documenten', icon: SPARKLES },
   { href: '/app/team', label: 'Team', icon: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8M22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8' },
+  { href: '/app/abonnement', label: 'Abonnement', icon: 'M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7zM3 10h18M7 15h4' },
 ];
 
 export default function Shell({ children }: { children: ReactNode }) {
   const { ws, ready, logout } = useStore();
+  const { billing } = useBilling();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   // Ingeklapt menu (alleen iconen). Op een ticket standaard ingeklapt voor meer ruimte.
@@ -111,6 +114,16 @@ export default function Shell({ children }: { children: ReactNode }) {
           <div className="tk-header">
             <SpaceTabs overview={pathname === '/app'} />
           </div>
+        )}
+        {billing && !billing.active && pathname !== '/app/abonnement' && (
+          <Link href="/app/abonnement" className="tk-billing-banner">
+            {t('Je proefperiode of abonnement is afgelopen. Kies een pakket om taskovsky te blijven gebruiken.')} →
+          </Link>
+        )}
+        {billing?.status === 'past_due' && pathname !== '/app/abonnement' && (
+          <Link href="/app/abonnement" className="tk-billing-banner warn">
+            {t('De laatste betaling is mislukt. Controleer je betaalgegevens.')} →
+          </Link>
         )}
         {children}
       </main>

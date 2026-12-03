@@ -13,6 +13,15 @@ export const workspaces = pgTable('workspaces', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  // abonnement (Mollie)
+  plan: text('plan').notNull().default('pro'), // basis | pro | kantoor
+  interval: text('interval').notNull().default('month'), // month | year
+  status: text('status').notNull().default('trial'), // trial | active | canceled | past_due
+  trialEndsAt: timestamp('trial_ends_at', { withTimezone: true }),
+  currentPeriodEnd: timestamp('current_period_end', { withTimezone: true }),
+  mollieCustomerId: text('mollie_customer_id'),
+  mollieSubscriptionId: text('mollie_subscription_id'),
+  pendingPaymentId: text('pending_payment_id'),
 });
 
 export const members = pgTable(

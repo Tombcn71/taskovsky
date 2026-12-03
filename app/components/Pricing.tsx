@@ -3,12 +3,7 @@
 import { useState } from 'react';
 import type { HomeStrings } from '../home-i18n';
 
-/** Pakketten (prijzen excl. btw). Dezelfde bedragen komen straks in de Mollie-abonnementen. */
-export const PLANS = [
-  { id: 'basis', spaces: 1, docs: 50, month: 29, year: 290 },
-  { id: 'pro', spaces: 3, docs: 200, month: 59, year: 590, popular: true },
-  { id: 'kantoor', spaces: 10, docs: 1000, month: 119, year: 1190 },
-] as const;
+import { PLANS } from '@/lib/plans';
 
 export default function Pricing({ p, locale }: { p: HomeStrings['pricing']; locale: string }) {
   const [yearly, setYearly] = useState(false);

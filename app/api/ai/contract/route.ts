@@ -1,13 +1,19 @@
 import { NextResponse } from 'next/server';
 import { draftContract, type ContractInput } from '@/lib/ai';
 import { getTenant } from '@/lib/tenant';
+import { aiAllowed } from '@/lib/billing';
 import { CLERK_ON } from '@/lib/clerk-config';
 
 export const runtime = 'nodejs';
 export const maxDuration = 120;
 
 export async function POST(req: Request) {
-  if (CLERK_ON && !(await getTenant())) return NextResponse.json({ error: 'Niet ingelogd' }, { status: 401 });
+  const tenant = CLERK_ON ? await getTenant() : null;
+  if (CLERK_ON && !tenant) return NextResponse.json({ error: 'Niet ingelogd' }, { status: 401 });
+  if (tenant) {
+    const blocked = await aiAllowed(tenant.tenant, tenant.userId);
+    if (blocked) return NextResponse.json({ error: blocked }, { status: 402 });
+  }
   try {
     const input = (await req.json()) as ContractInput;
     if (!input?.company?.name || !input.templateName || !input.contractType) {

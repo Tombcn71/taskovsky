@@ -8,6 +8,7 @@ import type { BatchItem } from 'drizzle-orm/batch';
 import type { PgTable } from 'drizzle-orm/pg-core';
 import { db, activity, documents, letters, members, projects, spaceMembers, spaces, tasks, templates, tickets, workspaces } from './index';
 import type { Changes } from './changes';
+import { TRIAL_DAYS } from '../plans';
 import { DEFAULT_CONTRACTS, createWorkspace, newSpace, uid } from '@/app/app/lib/seed';
 import type { Assessment, ContractType, Letter, TemplateKind, Workspace } from '@/app/app/lib/types';
 
@@ -306,7 +307,7 @@ export async function initWorkspace(tenant: string, clerkUserId: string, name: s
     // leeg beginnen: alleen jij als eigenaar, één lege space en de standaardsjablonen
     seed = { ...seed, spaces: [newSpace(uid(), orgName, seed.currentUserId)], clients: [], tasks: [], tickets: [] };
   }
-  await db.insert(workspaces).values({ id: tenant, name: orgName });
+  await db.insert(workspaces).values({ id: tenant, name: orgName, status: 'trial', trialEndsAt: new Date(Date.now() + TRIAL_DAYS * 86400000) });
   const all = <T extends { id: string }>(upsert: T[]) => ({ upsert, delete: [] as string[] });
   await applyChanges(tenant, {
     members: all(seed.members),
