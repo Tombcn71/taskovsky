@@ -39,6 +39,7 @@ const PL: Record<string, string> = {
   '{name} verwijderd uit het team': '{name} usunięty z zespołu',
 
   // abonnement
+  'Je proefperiode': 'Twój okres próbny',
   Abonnement: 'Subskrypcja',
   'Betaling gelukt. Je abonnement is actief.': 'Płatność udana. Twoja subskrypcja jest aktywna.',
   'De betaling is niet afgerond. Probeer het opnieuw.': 'Płatność nie została zakończona. Spróbuj ponownie.',

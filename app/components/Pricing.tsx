@@ -43,7 +43,16 @@ export default function Pricing({ p, locale }: { p: HomeStrings['pricing']; loca
                 <li key={c}>{c}</li>
               ))}
             </ul>
-            <a className={'popular' in plan ? 'hm-btn' : 'hm-btn outline'} href="/sign-up">
+            <a
+              className={'popular' in plan ? 'hm-btn' : 'hm-btn outline'}
+              href="/sign-up"
+              onClick={() => {
+                // gekozen pakket bewaren: de proefperiode start straks met dit pakket
+                try {
+                  localStorage.setItem('tk-plan', JSON.stringify({ plan: plan.id, interval: yearly ? 'year' : 'month' }));
+                } catch {}
+              }}
+            >
               {p.cta}
             </a>
           </div>

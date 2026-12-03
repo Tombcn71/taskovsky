@@ -8,7 +8,7 @@ import type { BatchItem } from 'drizzle-orm/batch';
 import type { PgTable } from 'drizzle-orm/pg-core';
 import { db, activity, documents, letters, members, projects, spaceMembers, spaces, tasks, templates, tickets, workspaces } from './index';
 import type { Changes } from './changes';
-import { TRIAL_DAYS } from '../plans';
+import { PLANS, TRIAL_DAYS } from '../plans';
 import { DEFAULT_CONTRACTS, createWorkspace, newSpace, uid } from '@/app/app/lib/seed';
 import type { Assessment, ContractType, Letter, TemplateKind, Workspace } from '@/app/app/lib/types';
 
@@ -299,7 +299,7 @@ export async function applyChanges(tenant: string, c: Changes) {
 }
 
 /** Eerste keer inloggen: leeg kantoor met de ingelogde gebruiker als eigenaar (voorbeelddata alleen op verzoek). */
-export async function initWorkspace(tenant: string, clerkUserId: string, name: string, email: string, orgName: string, demo = false) {
+export async function initWorkspace(tenant: string, clerkUserId: string, name: string, email: string, orgName: string, demo = false, choice: { plan?: string; interval?: string } = {}) {
   const [exists] = await db.select({ id: workspaces.id }).from(workspaces).where(eq(workspaces.id, tenant));
   if (exists) return;
   let seed = createWorkspace(name, email, orgName);
@@ -307,7 +307,10 @@ export async function initWorkspace(tenant: string, clerkUserId: string, name: s
     // leeg beginnen: alleen jij als eigenaar, één lege space en de standaardsjablonen
     seed = { ...seed, spaces: [newSpace(uid(), orgName, seed.currentUserId)], clients: [], tasks: [], tickets: [] };
   }
-  await db.insert(workspaces).values({ id: tenant, name: orgName, status: 'trial', trialEndsAt: new Date(Date.now() + TRIAL_DAYS * 86400000) });
+  // proefperiode met het pakket dat op de homepage is gekozen (standaard Pro, per maand)
+  const plan = PLANS.some((p) => p.id === choice.plan) ? choice.plan! : 'pro';
+  const interval = choice.interval === 'year' ? 'year' : 'month';
+  await db.insert(workspaces).values({ id: tenant, name: orgName, plan, interval, status: 'trial', trialEndsAt: new Date(Date.now() + TRIAL_DAYS * 86400000) });
   const all = <T extends { id: string }>(upsert: T[]) => ({ upsert, delete: [] as string[] });
   await applyChanges(tenant, {
     members: all(seed.members),

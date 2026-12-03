@@ -668,3 +668,4 @@
 .tk-billing-banner.warn { border-color: #fde68a; background: var(--amber-bg); color: var(--amber); }
 .tk-nav-abonnement svg { color: var(--fn-docs); }
 @media (max-width: 960px) { .tk-plans { grid-template-columns: 1fr; } }
+.tk-plan-tag { align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: var(--purple-soft); color: var(--accent); font-size: 12px; font-weight: 700; }

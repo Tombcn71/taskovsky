@@ -36,6 +36,8 @@ export default function Abonnement() {
   if (!billing) return <PageHead title={t('Abonnement')} />;
 
   const current = billing.status === 'active' || billing.status === 'past_due' ? billing.plan : null;
+  // in de proefperiode: het pakket dat op de homepage is gekozen
+  const trialPlan = billing.status === 'trial' ? billing.plan : null;
   const inTrial = billing.status === 'trial';
 
   async function choose(plan: PlanId) {
@@ -120,7 +122,8 @@ export default function Abonnement() {
             {PLANS.map((p) => {
               const isCurrent = current === p.id && billing.interval === interval;
               return (
-                <article key={p.id} className={isCurrent ? 'tk-card tk-plan current' : 'tk-card tk-plan'}>
+                <article key={p.id} className={isCurrent || (trialPlan === p.id && billing.interval === interval) ? 'tk-card tk-plan current' : 'tk-card tk-plan'}>
+                  {trialPlan === p.id && billing.interval === interval && <span className="tk-plan-tag">{t('Je proefperiode')}</span>}
                   <h3>{t(p.name)}</h3>
                   <p className="tk-plan-price">
                     <strong>{eur(interval === 'year' ? p.year : p.month)}</strong>

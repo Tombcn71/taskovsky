@@ -71,7 +71,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       let res = await fetch('/api/workspace', { cache: 'no-store' });
       let json = await res.json();
       if (res.ok && !json.workspace) {
-        res = await fetch('/api/workspace/init', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, orgName }) });
+        let chosen: { plan?: string; interval?: string } = {};
+        try {
+          chosen = JSON.parse(localStorage.getItem('tk-plan') ?? '{}');
+          localStorage.removeItem('tk-plan');
+        } catch {}
+        res = await fetch('/api/workspace/init', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, orgName, plan: chosen.plan, interval: chosen.interval }),
+        });
         json = await res.json();
       }
       if (json.workspace) {
