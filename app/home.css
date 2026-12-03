@@ -160,3 +160,8 @@
 @media (max-width: 960px) {
   .hm-plans { grid-template-columns: 1fr; max-width: 440px; margin: 0 auto; }
 }
+.hm-save { white-space: nowrap; }
+@media (max-width: 600px) {
+  .hm-billing button { padding: 0 12px; font-size: 14px; }
+  .hm-save { font-size: 11px; padding: 2px 6px; }
+}
