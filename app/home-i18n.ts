@@ -24,6 +24,22 @@ export interface HomeStrings {
   aiLead: string;
   steps: { name: string; text: string }[];
   aiNote: string;
+  pricing: {
+    title: string;
+    lead: string;
+    monthly: string;
+    yearly: string;
+    yearlyNote: string;
+    perMonth: string;
+    perYear: string;
+    vat: string;
+    popular: string;
+    cta: string;
+    spaces: (n: number) => string;
+    docs: (n: number) => string;
+    common: string[];
+    names: string[];
+  };
   promiseTitle: string;
   promiseLead: string;
   closing: string;
@@ -65,6 +81,22 @@ export const home: Record<Lang, HomeStrings> = {
       { name: 'Goedkeuren', text: 'Een mens keurt het concept goed.' },
     ],
     aiNote: 'AI maakt een concept; een mens keurt het goed.',
+    pricing: {
+      title: 'Kies je pakket',
+      lead: 'Probeer taskovsky 14 dagen gratis. Daarna betaal je per maand of per jaar.',
+      monthly: 'Per maand',
+      yearly: 'Per jaar',
+      yearlyNote: '2 maanden gratis',
+      perMonth: 'per maand',
+      perYear: 'per jaar',
+      vat: 'excl. btw',
+      popular: 'Meest gekozen',
+      cta: 'Probeer 14 dagen gratis',
+      spaces: (n) => (n === 1 ? '1 space' : `${n} spaces`),
+      docs: (n) => `${n.toLocaleString('nl-NL')} AI-documenten per maand`,
+      common: ['Onbeperkt projecten, taken en tickets', 'Brieven en contracten met AI', 'Hele team, Pools en Nederlands'],
+      names: ['Basis', 'Pro', 'Kantoor'],
+    },
     promiseTitle: 'Overzicht, controle en samenwerking',
     promiseLead: 'Zonder onnodige complexiteit.',
     closing: 'Laat je werk soepel verlopen',
@@ -104,6 +136,22 @@ export const home: Record<Lang, HomeStrings> = {
       { name: 'Zatwierdź', text: 'Człowiek zatwierdza projekt.' },
     ],
     aiNote: 'AI tworzy projekt, człowiek go zatwierdza.',
+    pricing: {
+      title: 'Wybierz pakiet',
+      lead: 'Wypróbuj taskovsky przez 14 dni za darmo. Potem płacisz miesięcznie lub rocznie.',
+      monthly: 'Miesięcznie',
+      yearly: 'Rocznie',
+      yearlyNote: '2 miesiące gratis',
+      perMonth: 'miesięcznie',
+      perYear: 'rocznie',
+      vat: 'netto (bez VAT)',
+      popular: 'Najczęściej wybierany',
+      cta: 'Wypróbuj 14 dni za darmo',
+      spaces: (n) => (n === 1 ? '1 przestrzeń' : n < 5 ? `${n} przestrzenie` : `${n} przestrzeni`),
+      docs: (n) => `${n.toLocaleString('pl-PL')} dokumentów AI miesięcznie`,
+      common: ['Bez limitu projektów, zadań i zgłoszeń', 'Pisma i umowy z AI', 'Cały zespół, polski i niderlandzki'],
+      names: ['Basic', 'Pro', 'Biuro'],
+    },
     promiseTitle: 'Przegląd, kontrola i współpraca',
     promiseLead: 'Bez zbędnej złożoności.',
     closing: 'Usprawnij swoją pracę',
@@ -143,6 +191,22 @@ export const home: Record<Lang, HomeStrings> = {
       { name: 'Approve', text: 'A person approves the draft.' },
     ],
     aiNote: 'AI makes a draft; a person approves it.',
+    pricing: {
+      title: 'Choose your plan',
+      lead: 'Try taskovsky free for 14 days. After that, pay monthly or yearly.',
+      monthly: 'Monthly',
+      yearly: 'Yearly',
+      yearlyNote: '2 months free',
+      perMonth: 'per month',
+      perYear: 'per year',
+      vat: 'excl. VAT',
+      popular: 'Most popular',
+      cta: 'Try free for 14 days',
+      spaces: (n) => (n === 1 ? '1 space' : `${n} spaces`),
+      docs: (n) => `${n.toLocaleString('en-GB')} AI documents per month`,
+      common: ['Unlimited projects, tasks and tickets', 'Letters and contracts with AI', 'Whole team, Polish and Dutch'],
+      names: ['Basic', 'Pro', 'Office'],
+    },
     promiseTitle: 'Overview, control and teamwork',
     promiseLead: 'Without unnecessary complexity.',
     closing: 'Make work flow',

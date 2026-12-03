@@ -8,6 +8,7 @@ import { HOME_ICONS } from './components/home-icons';
 import LangSwitch from './components/LangSwitch';
 import SignupForm from './components/SignupForm';
 import HomeMock from './components/HomeMock';
+import Pricing from './components/Pricing';
 import HomeAuth from './components/HomeAuth';
 import { CLERK_ON } from '@/lib/clerk-config';
 import './home.css';
@@ -128,6 +129,8 @@ export default function Page() {
             </div>
           </div>
         </section>
+
+        <Pricing p={s.pricing} locale={lang === 'pl' ? 'pl-PL' : lang === 'en' ? 'en-GB' : 'nl-NL'} />
 
         <section className="hm-wrap hm-closing">
           <h2>
