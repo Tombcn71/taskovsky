@@ -1,0 +1,178 @@
+/**
+ * Database van taskovsky (Neon, via Drizzle).
+ * Elke tabel heeft een org_id: het kantoor (Clerk-organisatie) waar de gegevens bij horen.
+ * Elke query filtert op org_id, zodat kantoren elkaars gegevens nooit zien.
+ * Ids zijn tekst (door de app gemaakt) en uniek per kantoor: de sleutel is (org_id, id).
+ */
+import { index, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
+
+const orgId = () => text('org_id').notNull();
+
+/** Een kantoor (account); id = Clerk-organisatie. */
+export const workspaces = pgTable('workspaces', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const members = pgTable(
+  'members',
+  {
+    id: text('id').notNull(),
+    orgId: orgId(),
+    clerkUserId: text('clerk_user_id'),
+    name: text('name').notNull(),
+    email: text('email').notNull(),
+    role: text('role').notNull().default('medewerker'), // eigenaar | medewerker
+    status: text('status').notNull().default('actief'), // actief | uitgenodigd
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('members_org_idx').on(t.orgId)],
+);
+
+/** Space = bedrijf met bedrijfsgegevens die op de brieven komen. */
+export const spaces = pgTable(
+  'spaces',
+  {
+    id: text('id').notNull(),
+    orgId: orgId(),
+    name: text('name').notNull(),
+    kind: text('kind').notNull().default('bedrijf'),
+    contact: text('contact').notNull().default(''),
+    email: text('email').notNull().default(''),
+    phone: text('phone').notNull().default(''),
+    address: text('address').notNull().default(''),
+    postcode: text('postcode').notNull().default(''),
+    city: text('city').notNull().default(''),
+    bsn: text('bsn').notNull().default(''),
+    kvk: text('kvk').notNull().default(''),
+    btw: text('btw').notNull().default(''),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('spaces_org_idx').on(t.orgId)],
+);
+
+/** Welke medewerkers een space mogen zien. */
+export const spaceMembers = pgTable(
+  'space_members',
+  {
+    spaceId: text('space_id').notNull(),
+    memberId: text('member_id').notNull(),
+    orgId: orgId(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.spaceId, t.memberId] }), index('space_members_org_idx').on(t.orgId)],
+);
+
+export const projects = pgTable(
+  'projects',
+  {
+    id: text('id').notNull(),
+    orgId: orgId(),
+    spaceId: text('space_id').notNull(),
+    name: text('name').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('projects_org_idx').on(t.orgId), index('projects_space_idx').on(t.spaceId)],
+);
+
+export const tasks = pgTable(
+  'tasks',
+  {
+    id: text('id').notNull(),
+    orgId: orgId(),
+    projectId: text('project_id').notNull(),
+    title: text('title').notNull(),
+    status: text('status').notNull().default('todo'), // todo | bezig | klaar
+    assigneeId: text('assignee_id').notNull().default(''),
+    deadline: text('deadline').notNull().default(''),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('tasks_org_idx').on(t.orgId), index('tasks_project_idx').on(t.projectId)],
+);
+
+export const tickets = pgTable(
+  'tickets',
+  {
+    id: text('id').notNull(),
+    orgId: orgId(),
+    projectId: text('project_id').notNull(),
+    subject: text('subject').notNull(),
+    message: text('message').notNull().default(''),
+    status: text('status').notNull().default('open'), // open | bezig | afgehandeld
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    source: text('source').notNull().default('app'), // app | email
+    fromEmail: text('from_email'),
+    assessment: jsonb('assessment'),
+    // bijlage: voorlopig als tekst (base64); later naar bestandsopslag
+    attachmentName: text('attachment_name'),
+    attachmentType: text('attachment_type'),
+    attachmentData: text('attachment_data'),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('tickets_org_idx').on(t.orgId), index('tickets_project_idx').on(t.projectId)],
+);
+
+export const letters = pgTable(
+  'letters',
+  {
+    id: text('id').notNull(),
+    orgId: orgId(),
+    ticketId: text('ticket_id').notNull(),
+    templateId: text('template_id').notNull(),
+    content: text('content').notNull().default(''),
+    status: text('status').notNull().default('concept'), // concept | goedgekeurd
+    warnings: jsonb('warnings'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    createdBy: text('created_by').notNull().default(''),
+    approvedBy: text('approved_by'),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('letters_org_idx').on(t.orgId), index('letters_ticket_idx').on(t.ticketId)],
+);
+
+export const templates = pgTable(
+  'templates',
+  {
+    id: text('id').notNull(),
+    orgId: orgId(),
+    name: text('name').notNull(),
+    instructions: text('instructions').notNull().default(''),
+    kind: text('kind').notNull().default('brief'), // brief | contract
+    contractType: text('contract_type'), // partner | rc | lening
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('templates_org_idx').on(t.orgId)],
+);
+
+/** Contracten die binnen een project zijn opgesteld. */
+export const documents = pgTable(
+  'documents',
+  {
+    id: text('id').notNull(),
+    orgId: orgId(),
+    spaceId: text('space_id'),
+    projectId: text('project_id'),
+    ticketId: text('ticket_id'),
+    kind: text('kind').notNull().default('contract'), // brief | contract
+    templateId: text('template_id').notNull(),
+    fields: jsonb('fields').notNull().default({}),
+    assessment: jsonb('assessment'),
+    extra: text('extra'),
+    attachmentName: text('attachment_name'),
+    attachmentType: text('attachment_type'),
+    attachmentData: text('attachment_data'),
+    content: text('content').notNull().default(''),
+    status: text('status').notNull().default('concept'), // concept | goedgekeurd
+    warnings: jsonb('warnings'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    createdBy: text('created_by').notNull().default(''),
+    approvedBy: text('approved_by'),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('documents_org_idx').on(t.orgId), index('documents_project_idx').on(t.projectId)],
+);
+
+export const activity = pgTable(
+  'activity',
+  {
+    id: text('id').notNull(),
+    orgId: orgId(),
+    at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+    userId: text('user_id').notNull().default(''),
+    text: text('text').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('activity_org_idx').on(t.orgId)],
+);
