@@ -376,6 +376,9 @@ const PL: Record<string, string> = {
   'Ticket gekoppeld aan klant': 'Zgłoszenie przypisane do klienta',
   'Mijn tickets': 'Moje zgłoszenia',
 
+  // rustig dashboard
+  'Alles bij. Geen open werk.': 'Wszystko na bieżąco. Brak otwartej pracy.',
+
   // rustig ticketscherm
   'Tijd boeken': 'Zapisz czas',
   'Details': 'Szczegóły',

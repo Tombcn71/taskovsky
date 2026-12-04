@@ -8,7 +8,7 @@ import { daysLeft, isNew, isUrgent } from '../lib/urgency';
 import { StatusPill } from './ui';
 
 /** Eén regel per ticket: klant, onderwerp, labels en termijn. */
-export default function TicketRow({ ticket: x, showCustomer = true }: { ticket: Ticket; showCustomer?: boolean }) {
+export default function TicketRow({ ticket: x, showCustomer = true, showStatus = true }: { ticket: Ticket; showCustomer?: boolean; showStatus?: boolean }) {
   const { customerFor, clientName } = useWorkspace();
   const customer = customerFor(x);
   const d = daysLeft(x);
@@ -27,7 +27,7 @@ export default function TicketRow({ ticket: x, showCustomer = true }: { ticket: 
             {d < 0 ? t('{n} dagen te laat', { n: -d }) : d === 0 ? t('vandaag') : t('nog {n} dagen', { n: d })}
           </span>
         )}
-        <StatusPill status={x.status} />
+        {showStatus && <StatusPill status={x.status} />}
       </span>
     </li>
   );

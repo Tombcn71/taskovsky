@@ -20,17 +20,6 @@ export default function Dashboard() {
   const ready = open.filter((x) => (x.checklist ?? []).length > 0 && (x.checklist ?? []).every((c) => c.file));
   const attention = ws.tickets.filter((x) => x.attention);
 
-  // klanten waar we mee bezig zijn: open tickets, laatste activiteit
-  const busy = ws.customers
-    .map((c) => {
-      const list = open.filter((x) => customerFor(x)?.id === c.id);
-      const last = list.map((x) => x.createdAt).sort().pop() ?? '';
-      return { c, n: list.length, urgent: list.filter(isUrgent).length, last };
-    })
-    .filter((x) => x.n > 0)
-    .sort((a, b) => b.urgent - a.urgent || b.last.localeCompare(a.last))
-    .slice(0, 8);
-
   if (ws.customers.length === 0 && ws.tickets.length === 0)
     return (
       <StartCard
@@ -44,27 +33,13 @@ export default function Dashboard() {
       />
     );
 
+  const nothing = fresh.length + urgent.length + myTickets.length + myTasks.length + checks.length + ready.length + attention.length === 0;
+
   return (
     <>
       <h1 className="tk-greet">{t('Goedemorgen, {name}', { name: me.name.split(' ')[0] })}</h1>
-      <div className="tk-dash-top">
-        <Link href="/app/tickets" className={fresh.length ? 'tk-stat new' : 'tk-stat'}>
-          <span>{t('Nieuw binnengekomen')}</span>
-          <strong>{fresh.length}</strong>
-        </Link>
-        <Link href="/app/tickets" className={urgent.length + fresh.filter(isUrgent).length ? 'tk-stat alert' : 'tk-stat'}>
-          <span>{t('Urgent')}</span>
-          <strong>{open.filter(isUrgent).length}</strong>
-        </Link>
-        <Link href="/app/tickets" className="tk-stat">
-          <span>{t('Open tickets')}</span>
-          <strong>{open.length}</strong>
-        </Link>
-        <Link href="/app/taken" className="tk-stat">
-          <span>{t('Mijn taken')}</span>
-          <strong>{myTasks.length}</strong>
-        </Link>
-      </div>
+
+      {nothing && <Empty>{t('Alles bij. Geen open werk.')}</Empty>}
 
       {fresh.length > 0 && (
         <section className="tk-card tk-dash-block new">
@@ -73,7 +48,7 @@ export default function Dashboard() {
           </h2>
           <ul className="tk-list">
             {fresh.slice(0, 8).map((x) => (
-              <TicketRow key={x.id} ticket={x} />
+              <TicketRow key={x.id} ticket={x} showStatus={false} />
             ))}
           </ul>
         </section>
@@ -86,7 +61,7 @@ export default function Dashboard() {
           </h2>
           <ul className="tk-list">
             {urgent.slice(0, 8).map((x) => (
-              <TicketRow key={x.id} ticket={x} />
+              <TicketRow key={x.id} ticket={x} showStatus={false} />
             ))}
           </ul>
         </section>
@@ -133,13 +108,12 @@ export default function Dashboard() {
         </section>
       )}
 
-      <div className="tk-grid-2 wide">
+      {(myTickets.length > 0 || myTasks.length > 0) && (
         <section className="tk-card">
           <h2>{t('Mijn werk')}</h2>
-          {myTickets.length === 0 && myTasks.length === 0 && <Empty>{t('Geen open werk. Lekker bezig.')}</Empty>}
           <ul className="tk-list">
-            {myTickets.slice(0, 5).map((x) => (
-              <TicketRow key={x.id} ticket={x} />
+            {myTickets.slice(0, 6).map((x) => (
+              <TicketRow key={x.id} ticket={x} showStatus={false} />
             ))}
             {myTasks.slice(0, 6).map((x) => (
               <li key={x.id}>
@@ -153,38 +127,7 @@ export default function Dashboard() {
             ))}
           </ul>
         </section>
-
-        <section className="tk-card">
-          <h2>{t('Klanten waar we mee bezig zijn')}</h2>
-          {busy.length === 0 && <Empty>{t('Geen open tickets.')}</Empty>}
-          <ul className="tk-list">
-            {busy.map(({ c, n, urgent: u, last }) => (
-              <li key={c.id}>
-                <Link href={`/app/klanten/${c.id}`}>
-                  <strong>{c.name}</strong>
-                  <small>
-                    {t('{n} open tickets', { n })}
-                    {last && ` · ${t('laatst')} ${formatDate(last)}`}
-                  </small>
-                </Link>
-                {u > 0 && <span className="tk-tag urgent">{t('{n} urgent', { n: u })}</span>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
-
-      <div className="tk-quick">
-        <Link className="tk-btn" href="/app/documenten/nieuw?soort=brief">
-          {t('+ Nieuwe brief')}
-        </Link>
-        <Link className="tk-btn" href="/app/documenten/nieuw?soort=contract">
-          {t('+ Nieuw contract')}
-        </Link>
-        <Link className="tk-btn" href="/app/beoordelingen">
-          {t('Beoordelingen')}
-        </Link>
-      </div>
+      )}
     </>
   );
 }
