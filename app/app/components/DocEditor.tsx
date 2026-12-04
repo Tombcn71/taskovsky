@@ -11,6 +11,7 @@ import { CONTRACT_FIELDS, contractCalc } from '@/lib/contracts';
 import { eur, plan } from '@/lib/termijnen';
 import { MAX_UPLOAD, readFile } from './forms';
 import { useConfirm, useToast } from './feedback';
+import { closeBlock } from '../lib/time';
 import { Done, Dots, formatDate } from './ui';
 
 const selectDefaults = (type: ContractType) =>
@@ -362,7 +363,11 @@ export default function DocEditor({ docId, kind: newKind = 'brief', projectId, t
                 {ticket && existing.status === 'goedgekeurd' && ticket.status !== 'afgehandeld' && (
                   <button
                     className="tk-btn"
-                    onClick={() => update((w) => ({ ...w, tickets: w.tickets.map((x) => (x.id === ticket.id ? { ...x, status: 'afgehandeld' } : x)) }), `Ticket afgehandeld: ${ticket.subject}`)}
+                    onClick={() => {
+                      const block = closeBlock(ws, ticket.id);
+                      if (block) return toast(t(block === 'running' ? 'Stop eerst de timer op dit ticket en sla de tijd op.' : 'Registreer tijd om dit ticket te sluiten.'), 'error');
+                      update((w) => ({ ...w, tickets: w.tickets.map((x) => (x.id === ticket.id ? { ...x, status: 'afgehandeld' } : x)) }), `Ticket afgehandeld: ${ticket.subject}`);
+                    }}
                   >
                     {t('Ticket afhandelen')}
                   </button>

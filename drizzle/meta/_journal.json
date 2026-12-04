@@ -57,6 +57,13 @@
       "when": 1796378890834,
       "tag": "0007_keen_veda",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796379078164,
+      "tag": "0008_big_black_bird",
+      "breakpoints": true
     }
   ]
 }

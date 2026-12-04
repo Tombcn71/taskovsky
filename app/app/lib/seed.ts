@@ -182,6 +182,7 @@ export function createWorkspace(name: string, email: string, orgName: string): W
     docs: [],
     customers: [],
     agreements: [],
+    timeEntries: [],
     log: [],
   };
 }

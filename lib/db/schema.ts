@@ -4,7 +4,7 @@
  * Elke query filtert op org_id, zodat kantoren elkaars gegevens nooit zien.
  * Ids zijn tekst (door de app gemaakt) en uniek per kantoor: de sleutel is (org_id, id).
  */
-import { index, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
 
 const orgId = () => text('org_id').notNull();
 
@@ -34,6 +34,9 @@ export const members = pgTable(
     email: text('email').notNull(),
     role: text('role').notNull().default('medewerker'), // eigenaar | medewerker
     status: text('status').notNull().default('actief'), // actief | uitgenodigd
+    schedule: jsonb('schedule'),
+    exceptions: jsonb('exceptions'),
+    reminder: jsonb('reminder'),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('members_org_idx').on(t.orgId)],
 );
@@ -219,6 +222,24 @@ export const documents = pgTable(
     approvedBy: text('approved_by'),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('documents_org_idx').on(t.orgId), index('documents_project_idx').on(t.projectId)],
+);
+
+/** Tijdboekingen (punt 3). */
+export const timeEntries = pgTable(
+  'time_entries',
+  {
+    id: text('id').notNull(),
+    orgId: orgId(),
+    memberId: text('member_id').notNull(),
+    ticketId: text('ticket_id'),
+    taskId: text('task_id'),
+    date: text('date').notNull(),
+    minutes: integer('minutes').notNull().default(0),
+    note: text('note').notNull().default(''),
+    running: boolean('running').notNull().default(false),
+    startedAt: timestamp('started_at', { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('time_entries_org_idx').on(t.orgId), index('time_entries_member_idx').on(t.memberId)],
 );
 
 export const activity = pgTable(

@@ -6,6 +6,45 @@ export interface Member {
   email: string;
   role: Role;
   status: 'actief' | 'uitgenodigd';
+  /** Weekrooster: per weekdag (0 = zondag … 6 = zaterdag) van/tot en pauze in minuten. */
+  schedule?: WeekSchedule;
+  /** Afwijkingen op datum (vrije dag of andere tijden). */
+  exceptions?: ScheduleException[];
+  reminder?: ReminderSettings;
+}
+
+export interface DaySchedule {
+  from: string;
+  to: string;
+  pause: number;
+}
+export type WeekSchedule = Partial<Record<string, DaySchedule>>;
+export interface ScheduleException {
+  date: string;
+  off?: boolean;
+  from?: string;
+  to?: string;
+  pause?: number;
+}
+export interface ReminderSettings {
+  enabled: boolean;
+  /** Minuten vóór het einde van de werkdag. */
+  minutesBefore: number;
+  humor: boolean;
+}
+
+/** Tijdboeking op één ticket of één taak (punt 3). */
+export interface TimeEntry {
+  id: string;
+  memberId: string;
+  ticketId?: string;
+  taskId?: string;
+  date: string;
+  minutes: number;
+  note: string;
+  /** Loopt de timer nog? Dan telt startedAt. */
+  running?: boolean;
+  startedAt?: string;
 }
 
 /** Gegevens van de aanvrager zoals ze op een brief komen. */
@@ -201,5 +240,6 @@ export interface Workspace {
   docs: Doc[];
   customers: Customer[];
   agreements: Agreement[];
+  timeEntries: TimeEntry[];
   log: LogEntry[];
 }

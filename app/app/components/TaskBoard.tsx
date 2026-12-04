@@ -4,6 +4,7 @@ import { useState, type DragEvent } from 'react';
 import { useWorkspace } from '../lib/store';
 import type { Task, TaskStatus } from '../lib/types';
 import { TaskForm } from './forms';
+import TimeTracker from './TimeTracker';
 import { Modal, formatDate, isOverdue, taskLabel } from './ui';
 import { t as tr } from '../lib/i18n';
 
@@ -80,7 +81,12 @@ export default function TaskBoard({ tasks, showClient = true }: { tasks: Task[];
         })}
       </div>
       <Modal open={Boolean(editing)} title={tr('Taak bewerken')} onClose={() => setEditing(null)}>
-        {editing && <TaskForm initial={editing} onDone={() => setEditing(null)} />}
+        {editing && (
+          <>
+            <TaskForm initial={editing} onDone={() => setEditing(null)} />
+            <TimeTracker taskId={editing.id} />
+          </>
+        )}
       </Modal>
     </>
   );
