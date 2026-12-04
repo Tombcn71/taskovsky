@@ -4,6 +4,13 @@ export const uid = () => Date.now().toString(36) + Math.random().toString(36).sl
 
 const inDays = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 
+import { EXAMPLE_BODY, EXAMPLE_FIELDS } from './fields';
+
+/** Voorbeeld van een sjabloon met velden (punt 10). */
+export const DEFAULT_SJABLONEN: Template[] = [
+  { id: 'tpl-veld-reactie', kind: 'sjabloon', name: 'Reactie op brief Belastingdienst', instructions: '', body: EXAMPLE_BODY, fields: EXAMPLE_FIELDS, version: 1 },
+];
+
 /** Standaard afsluitberichten aan de klant, per taal (punt 4 en 5). Velden: [klantnaam], [verzenddatum], [controledatum]. */
 export const DEFAULT_MESSAGES: Template[] = [
   {
@@ -205,7 +212,7 @@ export function createWorkspace(name: string, email: string, orgName: string): W
         'We krijgen steeds meer advertenties van Poolse winkels op de website. Moeten we daar btw over rekenen en moeten we ons dan aanmelden?',
       ),
     ],
-    templates: [...DEFAULT_TEMPLATES, ...DEFAULT_CONTRACTS, ...DEFAULT_MESSAGES],
+    templates: [...DEFAULT_TEMPLATES, ...DEFAULT_CONTRACTS, ...DEFAULT_MESSAGES, ...DEFAULT_SJABLONEN],
     docs: [],
     customers: [],
     agreements: [],

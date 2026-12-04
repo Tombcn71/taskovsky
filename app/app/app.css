@@ -748,3 +748,29 @@
 .tk-uploads label.tk-btn { cursor: pointer; }
 .tk-logo-preview { max-width: 180px; max-height: 70px; object-fit: contain; }
 @media (max-width: 860px) { .tk-rate { grid-template-columns: 1fr 1fr; } .tk-uploads { grid-template-columns: 1fr; } }
+
+/* sjablonen met velden */
+.tk-builder { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
+.tk-builder .tk-card { margin: 0; }
+.tk-field-label { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-size: 13px; font-weight: 600; color: var(--text); }
+.tk-app textarea.tk-body { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.6; }
+.tk-field-panel { position: sticky; top: 20px; }
+.tk-field-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.tk-field-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-btn); background: var(--surface); cursor: grab; }
+.tk-field-list li.unused { border-style: dashed; }
+.tk-field-chip { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.tk-field-chip strong { color: var(--ink); font-size: 14px; }
+.tk-field-chip small { overflow: hidden; max-width: 210px; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.tk-link.danger { color: var(--error); font-size: 16px; }
+.tk-doc-preview { margin: 0; padding: 20px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); white-space: pre-wrap; font: 14px/1.6 Georgia, "Times New Roman", serif; color: var(--ink); }
+.tk-mark { padding: 0 2px; border-radius: 3px; background: var(--purple-soft); color: inherit; }
+.tk-mark.bad { background: var(--red-bg); color: var(--red-ink); outline: 1px dashed var(--red-border); }
+.tk-fieldrow { display: flex; flex-direction: column; gap: 4px; }
+.tk-fieldrow label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+.tk-app input.tk-invalid { border-color: var(--error); }
+.tk-find { margin: 0; font-size: 12px; color: var(--muted); }
+.tk-find q { margin: 0 6px; font-style: italic; }
+.tk-find.warn { color: var(--warning); }
+.tk-error-text { color: var(--error); font-size: 12px; font-weight: 600; }
+.tk-recognize select { margin-left: 8px; width: auto; }
+@media (max-width: 960px) { .tk-builder { grid-template-columns: 1fr; } .tk-field-panel { position: static; } }

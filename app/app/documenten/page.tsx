@@ -10,6 +10,7 @@ import TemplatesManager from '../components/TemplatesManager';
 import { Done, PageHead, StartCard, formatDate } from '../components/ui';
 
 const LETTER_ICON = 'M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM4 7l8 6 8-6';
+const FIELD_ICON = 'M4 6h16M4 12h10M4 18h7M17 15l2 2 4-4';
 const CONTRACT_ICON = 'M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9l-6-6zM14 3v6h6M8 13h8M8 17h4M15 18l1.5 1.5L19 17';
 
 interface Row {
@@ -107,13 +108,22 @@ export default function Documenten() {
                 <Icon d={SPARKLES} size={18} />
               </span>
             </Link>
+            <Link href="/app/documenten/nieuw?soort=sjabloon" className="tk-new-doc">
+              <span className="tk-new-doc-ico">
+                <Icon d={FIELD_ICON} size={24} />
+              </span>
+              <span>
+                <strong>{t('Document uit sjabloon')}</strong>
+                <small>{t('Vaste tekst met velden uit de klantkaart, een formulier of een scan')}</small>
+              </span>
+            </Link>
           </div>
 
           <div className="tk-filters">
             <div className="tk-switch">
-              {(['', 'brief', 'contract'] as const).map((k) => (
+              {(['', 'brief', 'contract', 'sjabloon'] as const).map((k) => (
                 <button key={k || 'alle'} className={filter === k ? 'active' : ''} onClick={() => setFilter(k)}>
-                  {t(k === '' ? 'Alle' : k === 'brief' ? 'Brieven' : 'Contracten')}
+                  {t(k === '' ? 'Alle' : k === 'brief' ? 'Brieven' : k === 'contract' ? 'Contracten' : 'Uit sjabloon')}
                 </button>
               ))}
             </div>
@@ -130,7 +140,7 @@ export default function Documenten() {
                     <Link href={r.href}>
                       <strong>{r.name}</strong>
                       <small>
-                        {t(r.kind === 'brief' ? 'Brief' : 'Contract')}
+                        {t(r.kind === 'brief' ? 'Brief' : r.kind === 'contract' ? 'Contract' : 'Uit sjabloon')}
                         {r.project && ` · ${r.project}`}
                         {r.viaTicket && ` · ${t('via ticket')}`} · {formatDate(r.date)}
                       </small>

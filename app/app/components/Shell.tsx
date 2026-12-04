@@ -35,7 +35,7 @@ export default function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   // Ingeklapt menu (alleen iconen). Op een ticket standaard ingeklapt voor meer ruimte.
-  const isTicket = /^\/app\/documenten\/[^/]+$/.test(pathname); // documenteditor: twee kolommen
+  const isTicket = /^\/app\/(documenten|sjabloon)\/[^/]+$/.test(pathname); // editors: twee kolommen
   const [pref, setPref] = useState(false);
   const [ticketCollapsed, setTicketCollapsed] = useState(true);
   useApplyStoredTheme();

@@ -218,6 +218,9 @@ export const templates = pgTable(
     contractType: text('contract_type'), // partner | rc | lening
     texts: jsonb('texts'),
     ticketType: text('ticket_type'),
+    body: text('body'),
+    fields: jsonb('fields'),
+    version: integer('version'),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('templates_org_idx').on(t.orgId)],
 );
@@ -236,6 +239,8 @@ export const documents = pgTable(
     fields: jsonb('fields').notNull().default({}),
     assessment: jsonb('assessment'),
     extra: text('extra'),
+    templateVersion: integer('template_version'),
+    finds: jsonb('finds'),
     attachmentName: text('attachment_name'),
     attachmentType: text('attachment_type'),
     attachmentData: text('attachment_data'),

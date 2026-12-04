@@ -9,8 +9,8 @@ import type { PgTable } from 'drizzle-orm/pg-core';
 import { db, activity, agreements, quotes, timeEntries, customers, documents, letters, members, projects, spaceMembers, spaces, tasks, templates, tickets, workspaces } from './index';
 import type { Changes } from './changes';
 import { PLANS, TRIAL_DAYS } from '../plans';
-import { DEFAULT_CONTRACTS, DEFAULT_MESSAGES, createWorkspace, newSpace, uid } from '@/app/app/lib/seed';
-import type { Assessment, Attachment, ContractType, CustomerLang, Quote, Ticket, ReminderSettings, ScheduleException, WeekSchedule, Letter, TemplateKind, Workspace } from '@/app/app/lib/types';
+import { DEFAULT_CONTRACTS, DEFAULT_MESSAGES, DEFAULT_SJABLONEN, createWorkspace, newSpace, uid } from '@/app/app/lib/seed';
+import type { Assessment, Attachment, ContractType, CustomerLang, FieldDef, FieldFind, Quote, Ticket, ReminderSettings, ScheduleException, WeekSchedule, Letter, TemplateKind, Workspace } from '@/app/app/lib/types';
 
 type Stmt = BatchItem<'pg'>;
 
@@ -54,9 +54,9 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
   ]);
 
   // bestaande kantoren krijgen één keer de standaardcontracten en -berichten erbij
-  for (const [kind, defaults] of [['contract', DEFAULT_CONTRACTS], ['bericht', DEFAULT_MESSAGES]] as const) {
+  for (const [kind, defaults] of [['contract', DEFAULT_CONTRACTS], ['bericht', DEFAULT_MESSAGES], ['sjabloon', DEFAULT_SJABLONEN]] as const) {
     if (tp.some((x) => x.kind === kind)) continue;
-    const rows = defaults.map((x) => ({ orgId: tenant, id: x.id, name: x.name, instructions: x.instructions, kind, contractType: x.contractType ?? null, texts: x.texts ?? null, ticketType: x.ticketType ?? null }));
+    const rows = defaults.map((x) => ({ orgId: tenant, id: x.id, name: x.name, instructions: x.instructions, kind, contractType: x.contractType ?? null, texts: x.texts ?? null, ticketType: x.ticketType ?? null, body: x.body ?? null, fields: x.fields ?? null, version: x.version ?? null }));
     await db.insert(templates).values(rows).onConflictDoNothing();
     tp.push(...rows);
   }
@@ -170,6 +170,9 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
       contractType: (x.contractType ?? undefined) as ContractType | undefined,
       texts: (x.texts as Partial<Record<CustomerLang, string>> | null) ?? undefined,
       ticketType: x.ticketType ?? undefined,
+      body: x.body ?? undefined,
+      fields: (x.fields as FieldDef[] | null) ?? undefined,
+      version: x.version ?? undefined,
     })),
     docs: dc.map((x) => ({
       id: x.id,
@@ -181,6 +184,8 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
       templateId: x.templateId,
       assessment: (x.assessment as Assessment | null) ?? undefined,
       extra: x.extra ?? undefined,
+      templateVersion: x.templateVersion ?? undefined,
+      finds: (x.finds as Record<string, FieldFind> | null) ?? undefined,
       attachment: x.attachmentData ? { name: x.attachmentName ?? '', mediaType: x.attachmentType ?? '', data: x.attachmentData } : undefined,
       fields: (x.fields as Record<string, string>) ?? {},
       content: x.content,
@@ -383,7 +388,7 @@ export async function applyChanges(tenant: string, c: Changes) {
       stmts.push(
         upsert(
           templates,
-          c.templates.upsert.map((x) => ({ ...org, id: x.id, name: x.name, instructions: x.instructions, kind: x.kind ?? 'brief', contractType: x.contractType ?? null, texts: x.texts ?? null, ticketType: x.ticketType ?? null })),
+          c.templates.upsert.map((x) => ({ ...org, id: x.id, name: x.name, instructions: x.instructions, kind: x.kind ?? 'brief', contractType: x.contractType ?? null, texts: x.texts ?? null, ticketType: x.ticketType ?? null, body: x.body ?? null, fields: x.fields ?? null, version: x.version ?? null })),
         ),
       );
   }
@@ -405,6 +410,8 @@ export async function applyChanges(tenant: string, c: Changes) {
             fields: x.fields,
             assessment: x.assessment ?? null,
             extra: x.extra ?? null,
+            templateVersion: x.templateVersion ?? null,
+            finds: x.finds ?? null,
             attachmentName: x.attachment?.name ?? null,
             attachmentType: x.attachment?.mediaType ?? null,
             attachmentData: x.attachment?.data ?? null,

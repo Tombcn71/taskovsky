@@ -55,6 +55,9 @@ export default function TicketDocs({ ticket }: { ticket: Ticket }) {
         <Link className="tk-btn outline" href={`/app/documenten/nieuw?soort=contract&ticket=${ticket.id}`}>
           {t('+ Contract')}
         </Link>
+        <Link className="tk-btn outline" href={`/app/documenten/nieuw?soort=sjabloon&ticket=${ticket.id}`}>
+          {t('+ Uit sjabloon')}
+        </Link>
       </div>
 
       {(docs.length > 0 || ticket.letters.length > 0) && (
@@ -66,7 +69,7 @@ export default function TicketDocs({ ticket }: { ticket: Ticket }) {
                 <Link href={`/app/documenten/${d.id}`}>
                   <strong>{tplName(d.templateId)}</strong>
                   <small>
-                    {t(d.kind === 'brief' ? 'Brief' : 'Contract')} · {formatDate(d.createdAt)} · {memberName(d.createdBy)}
+                    {t(d.kind === 'brief' ? 'Brief' : d.kind === 'contract' ? 'Contract' : 'Uit sjabloon')} · {formatDate(d.createdAt)} · {memberName(d.createdBy)}
                   </small>
                 </Link>
                 {d.status === 'goedgekeurd' ? <Done>{t('Goedgekeurd')}</Done> : <span className="tk-pill s-bezig">{t('Concept')}</span>}

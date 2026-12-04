@@ -293,7 +293,30 @@ export interface TicketType {
   followUp?: string;
 }
 
-export type TemplateKind = 'brief' | 'contract' | 'bericht';
+export type TemplateKind = 'brief' | 'contract' | 'bericht' | 'sjabloon';
+
+/** Veld in een sjabloon met velden (punt 10). */
+export interface FieldDef {
+  /** Stabiele id, gebruikt in de tekst als {{id}}. */
+  id: string;
+  name: string;
+  type: 'tekst' | 'datum' | 'getal' | 'bedrag';
+  /** Waar de waarde vandaan komt. */
+  source: 'klant' | 'formulier' | 'bijlage';
+  /** Bij bron klant: welk veld van de klantkaart. */
+  key?: string;
+  /** Bij bron bijlage: wat de AI moet zoeken, bijv. "de waarde naast 'Kenmerk'". */
+  instruction?: string;
+  required: boolean;
+}
+
+/** Door de AI gevonden waarde, met bron. */
+export interface FieldFind {
+  value: string;
+  page?: number;
+  snippet?: string;
+  confirmed?: boolean;
+}
 export type ContractType = 'partner' | 'rc' | 'lening';
 
 export interface Template {
@@ -307,6 +330,10 @@ export interface Template {
   /** Bij berichten: tekst per taal en voor welk soort ticket. */
   texts?: Partial<Record<CustomerLang, string>>;
   ticketType?: string;
+  /** Sjabloon met velden: vaste tekst met {{id}}, de velden en een versienummer. */
+  body?: string;
+  fields?: FieldDef[];
+  version?: number;
 }
 
 /** Document (brief of contract), op space-niveau; een project is optioneel. */
@@ -324,6 +351,9 @@ export interface Doc {
   attachment?: Attachment;
   /** Brief: aanvulling van de medewerker. */
   extra?: string;
+  /** Sjabloon met velden: versie van het sjabloon en wat de AI vond. */
+  templateVersion?: number;
+  finds?: Record<string, FieldFind>;
   /** Ingevulde formuliervelden. */
   fields: Record<string, string>;
   content: string;

@@ -277,3 +277,56 @@ export async function draftContract(input: ContractInput): Promise<DraftResult> 
   if (!text) throw new Error('Leeg contract ontvangen.');
   return { content: text, warnings: checkAmounts(text, calc.amounts) };
 }
+
+/* ---------- velden uit een scan halen (sjablonen met velden, punt 10) ---------- */
+
+export interface FieldQuery {
+  id: string;
+  name: string;
+  type: string;
+  instruction?: string;
+}
+
+const FieldsSchema = z.object({
+  fields: z.array(
+    z.object({
+      id: z.string(),
+      value: z.string(),
+      page: z.number(),
+      snippet: z.string(),
+    }),
+  ),
+});
+
+/** Per veld: de voorgestelde waarde, het paginanummer en het bronfragment. Leeg als het er niet staat. */
+export async function extractFields(doc: DocumentInput, fields: FieldQuery[]) {
+  if (!aiEnabled()) return fields.map((f) => ({ id: f.id, value: '', page: 0, snippet: '' }));
+  const fileBlock: Anthropic.ContentBlockParam =
+    doc.mediaType === 'application/pdf'
+      ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: doc.data } }
+      : { type: 'image', source: { type: 'base64', media_type: doc.mediaType as 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif', data: doc.data } };
+  const list = fields.map((f) => `- id "${f.id}" (${f.name}, type ${f.type}): ${f.instruction || f.name}`).join('\n');
+  const response = await client().messages.parse({
+    model: MODEL,
+    max_tokens: 4000,
+    output_config: { effort: 'low', format: zodOutputFormat(FieldsSchema) },
+    messages: [
+      {
+        role: 'user',
+        content: [
+          fileBlock,
+          {
+            type: 'text',
+            text:
+              `Zoek in dit document de volgende velden:\n${list}\n\n` +
+              'Geef per veld de waarde precies zoals die in het document staat (referenties zoals kenmerken en KvK-nummers letterlijk, inclusief voorloopnullen). ' +
+              'Datums als DD-MM-JJJJ, bedragen als "€ 1.234,56". page = paginanummer (1 = eerste pagina), snippet = het korte stukje tekst waar de waarde staat. ' +
+              'Staat een veld er niet of is het onleesbaar: value "" en snippet "". Verzin niets.',
+          },
+        ],
+      },
+    ],
+  });
+  if (!response.parsed_output) throw new Error('Kon de velden niet uit het document halen.');
+  return response.parsed_output.fields;
+}

@@ -17,6 +17,9 @@ export default function ProjectDocs({ projectId }: { projectId: string }) {
       <Link className="tk-btn" href={`/app/documenten/nieuw?soort=contract&project=${projectId}`}>
         {t('+ Nieuw contract')}
       </Link>
+      <Link className="tk-btn" href={`/app/documenten/nieuw?soort=sjabloon&project=${projectId}`}>
+        {t('+ Uit sjabloon')}
+      </Link>
     </div>
   );
 

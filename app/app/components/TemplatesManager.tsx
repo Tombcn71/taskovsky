@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { useWorkspace } from '../lib/store';
 import type { ContractType, CustomerLang, Template, TemplateKind } from '../lib/types';
@@ -38,11 +39,17 @@ export default function TemplatesManager() {
     <>
       <div className="tk-subhead">
         <p className="tk-muted">
-          {tr(kind === 'brief' ? 'Instructies voor de AI per soort brief. Schrijf hier hoe jullie kantoor deze brief opstelt.' : kind === 'contract' ? 'Instructies voor de AI per soort contract.' : 'Berichten aan klanten, per taal. Ze worden voorgesteld bij het sluiten van een ticket.')}
+          {tr(kind === 'brief' ? 'Instructies voor de AI per soort brief. Schrijf hier hoe jullie kantoor deze brief opstelt.' : kind === 'contract' ? 'Instructies voor de AI per soort contract.' : kind === 'bericht' ? 'Berichten aan klanten, per taal. Ze worden voorgesteld bij het sluiten van een ticket.' : 'Vaste tekst met velden uit de klantkaart, een formulier of een scan.')}
         </p>
-        <button className="tk-btn primary" onClick={() => setEditing({ id: uid(), name: '', instructions: '', kind, contractType: kind === 'contract' ? 'lening' : undefined })}>
-          {tr('+ Sjabloon')}
-        </button>
+        {kind === 'sjabloon' ? (
+          <Link className="tk-btn primary" href="/app/sjabloon/nieuw">
+            {tr('+ Sjabloon')}
+          </Link>
+        ) : (
+          <button className="tk-btn primary" onClick={() => setEditing({ id: uid(), name: '', instructions: '', kind, contractType: kind === 'contract' ? 'lening' : undefined })}>
+            {tr('+ Sjabloon')}
+          </button>
+        )}
       </div>
       <div className="tk-switch tk-kind-switch">
         <button className={kind === 'brief' ? 'active' : ''} onClick={() => setKind('brief')}>
@@ -54,12 +61,20 @@ export default function TemplatesManager() {
         <button className={kind === 'bericht' ? 'active' : ''} onClick={() => setKind('bericht')}>
           {tr('Berichten')}
         </button>
+        <button className={kind === 'sjabloon' ? 'active' : ''} onClick={() => setKind('sjabloon')}>
+          {tr('Met velden')}
+        </button>
       </div>
       <div className="tk-cards">
         {list.map((t) => (
           <article key={t.id} className="tk-card">
             <h3>{t.name}</h3>
-            <p className="tk-muted tk-clamp">{t.kind === 'bericht' ? t.texts?.nl ?? Object.values(t.texts ?? {})[0] ?? '' : t.instructions}</p>
+            {t.kind === 'sjabloon' && (
+              <p className="tk-muted">
+                {tr('{n} velden', { n: t.fields?.length ?? 0 })} · v{t.version ?? 1}
+              </p>
+            )}
+            <p className="tk-muted tk-clamp">{t.kind === 'sjabloon' ? t.body : t.kind === 'bericht' ? t.texts?.nl ?? Object.values(t.texts ?? {})[0] ?? '' : t.instructions}</p>
             {t.kind === 'bericht' && (
               <p className="tk-langs">
                 {CUSTOMER_LANGS.map((l) => (
@@ -70,9 +85,15 @@ export default function TemplatesManager() {
               </p>
             )}
             <div className="tk-actions">
-              <button className="tk-btn" onClick={() => setEditing(t)}>
-                {tr('Bewerken')}
-              </button>
+              {t.kind === 'sjabloon' ? (
+                <Link className="tk-btn" href={`/app/sjabloon/${t.id}`}>
+                  {tr('Bewerken')}
+                </Link>
+              ) : (
+                <button className="tk-btn" onClick={() => setEditing(t)}>
+                  {tr('Bewerken')}
+                </button>
+              )}
               <button className="tk-btn danger" onClick={() => remove(t)}>
                 {tr('Verwijderen')}
               </button>

@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { useWorkspace } from '../../lib/store';
 import { t } from '../../lib/i18n';
 import DocEditor from '../../components/DocEditor';
+import FieldDocEditor from '../../components/FieldDocEditor';
 import { PageHead } from '../../components/ui';
 
 export default function DocumentDetail() {
@@ -18,7 +19,7 @@ export default function DocumentDetail() {
         {t('← Documenten')}
       </Link>
       <PageHead title={name} space={space?.name} />
-      <DocEditor key={id} docId={id} />
+      {doc?.kind === 'sjabloon' ? <FieldDocEditor key={id} docId={id} /> : <DocEditor key={id} docId={id} />}
     </>
   );
 }
