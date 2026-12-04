@@ -888,12 +888,13 @@
 .tk-assign { display: flex; align-items: center; gap: 8px; }
 
 /* Dashboard: grote vakken, teamvakken en lijstkop */
-.tk-tiles.main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
-.tk-tiles.main .tk-tile { padding: 22px 24px; border-radius: 14px; }
-.tk-tiles.main .tk-tile-n { font-size: 44px; }
-.tk-tiles.main .tk-tile-l { font-size: 16px; }
+.tk-tiles.main { grid-template-columns: repeat(2, 220px); gap: 14px; margin-bottom: 20px; }
+.tk-tiles.main .tk-tile { padding: 16px 18px; border-radius: 12px; }
+.tk-tiles.main .tk-tile-n { font-size: 34px; }
+.tk-tiles.main .tk-tile-l { font-size: 15px; }
 .tk-list-h { margin: 22px 0 10px; font-size: 18px; font-weight: 700; color: var(--ink); }
 .tk-tiles.team { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 0; }
 .tk-tiles.team .tk-tile { flex-direction: row; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 10px; }
 .tk-tiles.team .tk-tile-n { font-size: 20px; }
 .tk-tiles.team .tk-tile-l { font-size: 14px; color: var(--ink); }
+@media (max-width: 520px) { .tk-tiles.main { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
