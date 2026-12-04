@@ -376,6 +376,11 @@ const PL: Record<string, string> = {
   'Ticket gekoppeld aan klant': 'Zgłoszenie przypisane do klienta',
   'Mijn tickets': 'Moje zgłoszenia',
 
+  // rustig ticketscherm
+  'Tijd boeken': 'Zapisz czas',
+  'Details': 'Szczegóły',
+  'Geen verantwoordelijke': 'Brak osoby odpowiedzialnej',
+
   // tijdregistratie
   Tijd: 'Czas',
   Start: 'Start',

@@ -19,13 +19,13 @@ export function useNow(ms = 20000) {
 }
 
 /** Timer en tijdboekingen bij één ticket of één taak. */
-export default function TimeTracker({ ticketId, taskId }: { ticketId?: string; taskId?: string }) {
+export default function TimeTracker({ ticketId, taskId, initialAdding = false }: { ticketId?: string; taskId?: string; initialAdding?: boolean }) {
   const { ws: all } = useStore();
   const { me, update, uid, memberName } = useWorkspace();
   const toast = useToast();
   const confirm = useConfirm();
   const now = useNow();
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(initialAdding);
   const [form, setForm] = useState({ duration: '', date: dayStr(), note: '' });
   if (!all) return null;
 

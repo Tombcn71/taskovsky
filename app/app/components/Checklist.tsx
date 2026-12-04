@@ -16,11 +16,11 @@ const INTRO: Record<string, string> = {
 };
 
 /** Documenten opvragen met een checklist; de klant uploadt via een link (punt 2). */
-export default function Checklist({ ticket }: { ticket: Ticket }) {
+export default function Checklist({ ticket, startEditing = false }: { ticket: Ticket; startEditing?: boolean }) {
   const { update, uid, customerFor } = useWorkspace();
   const toast = useToast();
   const customer = customerFor(ticket);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(startEditing);
   const [label, setLabel] = useState('');
   const items = ticket.checklist ?? [];
   const lang: CustomerLang = customer?.language ?? 'pl';
