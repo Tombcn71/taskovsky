@@ -377,6 +377,8 @@ const PL: Record<string, string> = {
   'Mijn tickets': 'Moje zgłoszenia',
 
   // rustig dashboard
+  'Geen tickets': 'Brak zgłoszeń',
+  'Geen tickets of taken': 'Brak zgłoszeń i zadań',
   'Nieuwe tickets': 'Nowe zgłoszenia',
   'Mails van klanten die nog niemand heeft geopend.': 'Wiadomości od klientów, których nikt jeszcze nie otworzył.',
   Dringend: 'Pilne',

@@ -15,7 +15,11 @@ export default function TicketRow({ ticket: x, showCustomer = true, showStatus =
   return (
     <li className={isUrgent(x) ? 'tk-trow urgent' : 'tk-trow'}>
       <Link href={`/app/tickets/${x.id}`}>
-        {showCustomer && <span className="tk-trow-customer">{customer?.name ?? t('Nog niet gekoppeld')}</span>}
+        {showCustomer && (
+          <span className="tk-trow-customer">
+            {t('Klant')}: {customer?.name ?? t('Nog niet gekoppeld')}
+          </span>
+        )}
         <strong>{x.subject}</strong>
         {x.clientId && <small>{clientName(x.clientId)}</small>}
       </Link>

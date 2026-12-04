@@ -44,7 +44,7 @@ export default function Dashboard() {
           </h2>
           <p className="tk-block-help">{t('Mails van klanten die nog niemand heeft geopend.')}</p>
           {fresh.length === 0 ? (
-            <p className="tk-block-none">—</p>
+            <p className="tk-block-none">{t('Geen tickets')}</p>
           ) : (
             <ul className="tk-list">
               {fresh.slice(0, 8).map((x) => (
@@ -60,7 +60,7 @@ export default function Dashboard() {
           </h2>
           <p className="tk-block-help">{t('Hoge prioriteit, of een termijn binnen 3 dagen.')}</p>
           {urgent.length === 0 ? (
-            <p className="tk-block-none">—</p>
+            <p className="tk-block-none">{t('Geen tickets')}</p>
           ) : (
             <ul className="tk-list">
               {urgent.slice(0, 8).map((x) => (
@@ -76,7 +76,7 @@ export default function Dashboard() {
           </h2>
           <p className="tk-block-help">{t('Tickets en taken die aan jou zijn toegewezen.')}</p>
           {myTickets.length === 0 && myTasks.length === 0 ? (
-            <p className="tk-block-none">—</p>
+            <p className="tk-block-none">{t('Geen tickets of taken')}</p>
           ) : (
             <ul className="tk-list">
               {myTickets.slice(0, 6).map((x) => (
@@ -85,7 +85,9 @@ export default function Dashboard() {
               {myTasks.slice(0, 6).map((x) => (
                 <li key={x.id}>
                   <div>
-                    <span className="tk-trow-customer">{customerFor(x)?.name ?? t('Intern')}</span>
+                    <span className="tk-trow-customer">
+                      {t('Klant')}: {customerFor(x)?.name ?? t('Intern')}
+                    </span>
                     <strong>{x.title}</strong>
                     {x.clientId && <small>{clientName(x.clientId)}</small>}
                   </div>
