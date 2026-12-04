@@ -864,17 +864,25 @@
 .tk-notice { padding: 10px 14px; border: 1px solid var(--lavender); border-radius: var(--r-btn); background: var(--purple-soft); color: var(--ink); font-size: 14px; }
 .tk-notice a { color: var(--accent); font-weight: 600; }
 
-/* Dashboard als bord (Trello-stijl) */
-.tk-board-bar { display: flex; gap: 8px; margin-bottom: 14px; }
-.tk-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; margin-bottom: 20px; }
-.tk-col { background: var(--chip); border-radius: 12px; padding: 12px; min-height: 240px; }
-.tk-col.over { outline: 2px dashed var(--accent); }
-.tk-col h2 { margin: 0 0 12px; font-size: 15px; }
-.tk-col-cards { display: flex; flex-direction: column; gap: 10px; }
-.tk-card-t { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 10px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); color: var(--ink); text-decoration: none; cursor: grab; }
-.tk-card-t:hover { box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18); }
-.tk-card-t.urgent { border-left: 4px solid var(--error); }
-.tk-card-customer { font-size: 12px; font-weight: 700; color: var(--accent); }
-.tk-card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.tk-avatar { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
-@media (max-width: 900px) { .tk-board { grid-template-columns: 1fr; } }
+/* Dashboard: vakken met aantallen en één lijst */
+.tk-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 200px)); gap: 12px; margin-bottom: 16px; }
+.tk-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 16px; border-radius: 12px; background: #fff; border: 1px solid var(--line, #e6e8ec); cursor: pointer; text-align: left; font: inherit; color: var(--ink); }
+.tk-tile:hover { border-color: var(--accent); }
+.tk-tile.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.tk-tile-n { font-size: 28px; font-weight: 700; line-height: 1.1; }
+.tk-tile-l { font-size: 14px; color: var(--muted); }
+.tk-tile.active .tk-tile-l { color: var(--accent); }
+.tk-queue { margin-bottom: 20px; }
+.tk-queue-bar { display: flex; margin-bottom: 4px; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 10px; font-size: 14px; }
+.tk-queue-bar label { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.tk-queue-bar input { width: 18px; height: 18px; flex: none; }
+.tk-queue .tk-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.tk-queue .tk-list > li.tk-qrow { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px 10px 14px; border: 1px solid var(--line, #e6e8ec); border-left: 4px solid var(--accent); border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+.tk-queue .tk-list > li.tk-qrow:hover { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10); }
+.tk-queue .tk-list > li.tk-qrow.urgent { border-left-color: var(--error); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+.tk-qrow > a { flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 0 28px 0 0; color: var(--ink); text-decoration: none; }
+.tk-qrow > a::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
+.tk-qrow strong { font-size: 15px; line-height: 1.3; white-space: normal; }
+.tk-qrow > input[type='checkbox'] { position: absolute; top: 10px; right: 12px; z-index: 1; width: 18px; height: 18px; }
+.tk-qrow .tk-due, .tk-qrow .tk-tag { position: relative; flex-shrink: 0; }
+.tk-assign { display: flex; align-items: center; gap: 8px; }

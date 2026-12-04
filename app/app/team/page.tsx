@@ -5,6 +5,7 @@ import { useWorkspace } from '../lib/store';
 import type { Role } from '../lib/types';
 import { PageHead } from '../components/ui';
 import { t } from '../lib/i18n';
+import { CLERK_ON } from '@/lib/clerk-config';
 import { useConfirm, useToast } from '../components/feedback';
 
 export default function Team() {
@@ -16,9 +17,14 @@ export default function Team() {
   const [role, setRole] = useState<Role>('medewerker');
   const isOwner = me.role === 'eigenaar';
 
-  function invite(e: FormEvent) {
+  async function invite(e: FormEvent) {
     e.preventDefault();
     if (ws.members.some((m) => m.email.toLowerCase() === email.toLowerCase())) return toast(t('Dit e-mailadres is al lid of uitgenodigd.'), 'error');
+    if (CLERK_ON) {
+      const res = await fetch('/api/team/invite', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, role }) });
+      if (!res.ok) return toast(((await res.json().catch(() => ({}))) as { error?: string }).error ?? t('Uitnodigen is niet gelukt.'), 'error');
+      toast(t('Uitnodiging verstuurd naar {email}', { email }));
+    }
     update(
       (w) => ({ ...w, members: [...w.members, { id: uid(), name, email, role, status: 'uitgenodigd' }] }),
       `${name} uitgenodigd als ${role}`,
@@ -54,9 +60,11 @@ export default function Team() {
             </select>
             <button className="tk-btn primary">{t('Uitnodigen')}</button>
           </form>
-          <p className="tk-note">
-            {t('Prototype: er wordt geen mail verstuurd. De medewerker kan inloggen met het uitgenodigde e-mailadres (uitloggen → inloggen).')}
-          </p>
+          {!CLERK_ON && (
+            <p className="tk-note">
+              {t('Prototype: er wordt geen mail verstuurd. De medewerker kan inloggen met het uitgenodigde e-mailadres (uitloggen → inloggen).')}
+            </p>
+          )}
         </section>
       )}
 
