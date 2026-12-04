@@ -104,16 +104,16 @@ export async function getQuoteTerms(token: string) {
 }
 
 /** Klant accepteert en tekent; de overeenkomst komt op de klantkaart (punt 8 en 9). */
-export async function signQuote(token: string, s: Omit<QuoteSignature, 'at'>) {
+export async function signQuote(token: string, s: Omit<QuoteSignature, 'at'> & { accepted?: boolean }, ip?: string) {
   const [row] = await db.select().from(quotes).where(eq(quotes.token, token));
   if (!row) throw new Error('not_found');
   if (row.status === 'geaccepteerd') throw new Error('already');
   const name = s.name?.trim().slice(0, 120);
   const email = s.email?.trim().slice(0, 200);
   if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('details');
-  if (!s.image && !s.typed?.trim()) throw new Error('signature');
-  if (s.image && (!s.image.startsWith('data:image/png;base64,') || s.image.length > 400_000)) throw new Error('signature');
-  const signature: QuoteSignature = { name, email, image: s.image, typed: s.typed?.trim().slice(0, 120) || undefined, at: new Date().toISOString(), timezone: String(s.timezone || 'Europe/Amsterdam').slice(0, 60) };
+  if (!s.accepted) throw new Error('accept');
+  // akkoord met een vinkje en de getypte naam (geen tekening nodig)
+  const signature: QuoteSignature = { name, email, typed: name, at: new Date().toISOString(), timezone: String(s.timezone || 'Europe/Amsterdam').slice(0, 60), ip: ip?.slice(0, 64) };
   const q = row.data as Quote;
   const acceptedAt = signature.at;
   await db

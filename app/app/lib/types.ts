@@ -123,6 +123,8 @@ export interface QuoteSignature {
   typed?: string;
   at: string;
   timezone: string;
+  /** IP-adres van de klant bij het accepteren (bewijs). */
+  ip?: string;
 }
 
 export interface Quote {

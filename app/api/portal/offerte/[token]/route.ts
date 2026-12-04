@@ -13,7 +13,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
 export async function POST(req: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   try {
-    await signQuote(token, await req.json());
+    const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || req.headers.get('x-real-ip') || undefined;
+    await signQuote(token, await req.json(), ip ?? undefined);
     return NextResponse.json({ ok: true });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : 'error' }, { status: 400 });

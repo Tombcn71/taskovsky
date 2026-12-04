@@ -1,6 +1,10 @@
 /** Teksten voor de klantpagina's (zonder inloggen), in de voorkeurstaal van de klant. Andere talen vallen terug op Engels. */
 const T = {
   nl: {
+    accept_title: 'Accepteren',
+    agree: 'Ik heb de offerte en de algemene voorwaarden gelezen en ga akkoord.',
+    accept_btn: 'Accepteren',
+    err_agree: 'Vink aan dat je akkoord gaat.',
     quote_title: 'Offerte bekijken en accepteren',
     terms_open: 'Algemene voorwaarden openen',
     sign_title: 'Ondertekenen',
@@ -55,6 +59,10 @@ const T = {
     } as Record<string, string>,
   },
   pl: {
+    accept_title: 'Akceptacja',
+    agree: 'Zapoznałem(-am) się z ofertą i ogólnymi warunkami i akceptuję je.',
+    accept_btn: 'Akceptuję',
+    err_agree: 'Zaznacz, że akceptujesz.',
     quote_title: 'Zobacz i zaakceptuj ofertę',
     terms_open: 'Otwórz ogólne warunki',
     sign_title: 'Podpis',
@@ -109,6 +117,10 @@ const T = {
     } as Record<string, string>,
   },
   en: {
+    accept_title: 'Accept',
+    agree: 'I have read the quotation and the terms and conditions and I agree.',
+    accept_btn: 'Accept',
+    err_agree: 'Please tick the box to agree.',
     quote_title: 'View and accept the quotation',
     terms_open: 'Open terms and conditions',
     sign_title: 'Sign',

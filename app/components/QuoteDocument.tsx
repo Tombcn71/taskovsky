@@ -123,14 +123,19 @@ export default function QuoteDocument({ q, org, customer, signature, termsName }
 
         {signature && (
           <div className="qd-signature">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {signature.image ? <img src={signature.image} alt="Handtekening" /> : <span className="qd-typed">{signature.typed}</span>}
+            <span className="qd-typed">{signature.typed ?? signature.name}</span>
             <p>
-              <strong>Elektronisch ondertekend</strong>
+              <strong>Elektronisch geaccepteerd</strong>
               <br />
               {signature.name} · {signature.email}
               <br />
               {new Date(signature.at).toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'medium', timeZone: signature.timezone })} ({signature.timezone})
+              {signature.ip && (
+                <>
+                  <br />
+                  IP-adres {signature.ip}
+                </>
+              )}
             </p>
           </div>
         )}
