@@ -119,11 +119,12 @@ export async function draftLetter(input: LetterInput): Promise<DraftResult> {
   }
 
   const facts = [
+    // de klant is de afzender en ondertekent; het kantoor staat niet op de brief
     a?.naam_op_aanslag
-      ? `Belastingplichtige (aanvrager): ${a.naam_op_aanslag}, ${a.adres_op_aanslag}, ${a.postcode_plaats_op_aanslag}`
-      : `Aanvrager: ${c.name}${c.contact ? ` (contactpersoon ${c.contact})` : ''}, ${c.address}, ${c.postcode} ${c.city}`,
+      ? `Afzender (belastingplichtige): ${a.naam_op_aanslag}, ${a.adres_op_aanslag}, ${a.postcode_plaats_op_aanslag}`
+      : `Afzender: ${c.name}${c.kind === 'bedrijf' && c.contact ? ` (contactpersoon ${c.contact})` : ''}, ${c.address}, ${c.postcode} ${c.city}`,
     c.bsn && `BSN: ${c.bsn}`,
-    `Kantoor dat de brief opstelt namens de aanvrager: ${c.name}, ${c.address}, ${c.postcode} ${c.city}${c.kvk ? `, KvK ${c.kvk}` : ''}${c.phone ? `, tel. ${c.phone}` : ''}${c.email ? `, ${c.email}` : ''}`,
+    c.kvk && `KvK-nummer: ${c.kvk}`,
     a?.antwoordadres && `Geadresseerde (antwoordadres Belastingdienst): ${a.antwoordadres}`,
     a?.uiterste_bezwaardatum && `Uiterste datum bezwaar: ${a.uiterste_bezwaardatum}`,
     a && `Aanslagnummer: ${a.aanslagnummer}`,
@@ -133,7 +134,7 @@ export async function draftLetter(input: LetterInput): Promise<DraftResult> {
     a && `Uiterste betaaldatum: ${a.uiterste_betaaldatum}`,
     input.extra && `Aanvullende informatie van de medewerker: ${input.extra}`,
     regeling?.text,
-    `Ondertekening: ${input.employeeName}, ${c.name}, namens de aanvrager`,
+    `Ondertekening: door de afzender zelf (${a?.naam_op_aanslag || (c.kind === 'bedrijf' && c.contact ? `${c.contact}, ${c.name}` : c.name)})`,
   ]
     .filter(Boolean)
     .join('\n');
@@ -143,8 +144,9 @@ export async function draftLetter(input: LetterInput): Promise<DraftResult> {
     max_tokens: 8000,
     output_config: { effort: 'low' },
     system:
-      'Je bent een ervaren medewerker van een Nederlands administratiekantoor en schrijft formele brieven aan de Belastingdienst namens klanten. ' +
-      'Schrijf in correct, zakelijk Nederlands. Neem geen geslacht aan: verwijs naar de aanvrager met naam of "onze cliënt", niet met hij/zij. Gebruik uitsluitend de aangeleverde gegevens; verzin geen bedragen, nummers of datums en reken zelf niets uit: neem berekende bedragen letterlijk over. ' +
+      'Je bent een ervaren medewerker van een Nederlands administratiekantoor en stelt formele brieven aan de Belastingdienst op voor klanten. ' +
+      'De brief staat volledig op naam van de klant: de klant is de afzender, schrijft in de ik-vorm (of wij-vorm bij een bedrijf) en ondertekent zelf. Noem het administratiekantoor niet. ' +
+      'Schrijf in correct, zakelijk Nederlands. Neem geen geslacht aan. Gebruik uitsluitend de aangeleverde gegevens; verzin geen bedragen, nummers of datums en reken zelf niets uit: neem berekende bedragen letterlijk over. ' +
       'Ontbreekt een gegeven dat nodig is, zet dan een duidelijke plaatshouder tussen vierkante haken, bijv. [aanslagnummer]. ' +
       'Geef alleen de brief terug als platte tekst: afzender, datum (plaatshouder [datum]), geadresseerde (het antwoordadres van de Belastingdienst als dat is gegeven), betreft-regel, aanhef, inhoud, afsluiting en ondertekening. Geen uitleg vooraf of achteraf.',
     messages: [
@@ -181,7 +183,7 @@ const DEMO_ASSESSMENT: Assessment = {
   uiterste_bezwaardatum: '27-12-2026',
 };
 
-function demoLetter({ client: c, assessment: a, templateName, employeeName, officeName }: LetterInput) {
+function demoLetter({ client: c, assessment: a, templateName }: LetterInput) {
   return `${c.name}
 ${c.address}
 ${c.postcode} ${c.city}
@@ -195,7 +197,7 @@ Aanslagnummer: ${a?.aanslagnummer ?? '[aanslagnummer]'}
 
 Geachte heer/mevrouw,
 
-Hierbij verzoek ik u namens ${c.name} om een ${templateName.toLowerCase().replace('verzoek ', '')} voor de aanslag ${a?.belastingsoort ?? '[belastingsoort]'} ${a?.belastingjaar ?? ''} van ${a?.bedrag ?? '[bedrag]'}, met als uiterste betaaldatum ${a?.uiterste_betaaldatum ?? '[datum]'}.
+Hierbij verzoek ik u om een ${templateName.toLowerCase().replace('verzoek ', '')} voor de aanslag ${a?.belastingsoort ?? '[belastingsoort]'} ${a?.belastingjaar ?? ''} van ${a?.bedrag ?? '[bedrag]'}, met als uiterste betaaldatum ${a?.uiterste_betaaldatum ?? '[datum]'}.
 
 [Toelichting op de financiële situatie]
 
@@ -203,9 +205,7 @@ Ik verzoek u vriendelijk dit verzoek in behandeling te nemen en mij schriftelijk
 
 Met vriendelijke groet,
 
-${employeeName}
-${officeName}
-namens ${c.name}
+${c.name}
 
 (Demo-modus: er is geen AI-key ingesteld.)`;
 }
