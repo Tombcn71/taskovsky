@@ -377,6 +377,9 @@ const PL: Record<string, string> = {
   'Mijn tickets': 'Moje zgłoszenia',
 
   // rustig dashboard
+  'Geen nieuwe tickets. Nieuwe mails van klanten verschijnen hier.': 'Brak nowych zgłoszeń. Nowe wiadomości od klientów pojawią się tutaj.',
+  'Niets urgent. Tickets met hoge prioriteit of een termijn binnen 3 dagen staan hier.': 'Nic pilnego. Zgłoszenia z wysokim priorytetem lub terminem w ciągu 3 dni pojawią się tutaj.',
+  'Geen open werk. Tickets en taken die aan jou zijn toegewezen staan hier.': 'Brak otwartej pracy. Zgłoszenia i zadania przypisane do Ciebie pojawią się tutaj.',
   'Alles bij. Geen open werk.': 'Wszystko na bieżąco. Brak otwartej pracy.',
 
   // rustig ticketscherm

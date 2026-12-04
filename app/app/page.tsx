@@ -33,39 +33,39 @@ export default function Dashboard() {
       />
     );
 
-  const nothing = fresh.length + urgent.length + myTickets.length + myTasks.length + checks.length + ready.length + attention.length === 0;
-
   return (
     <>
       <h1 className="tk-greet">{t('Goedemorgen, {name}', { name: me.name.split(' ')[0] })}</h1>
 
-      {nothing && <Empty>{t('Alles bij. Geen open werk.')}</Empty>}
-
-      {fresh.length > 0 && (
-        <section className="tk-card tk-dash-block new">
-          <h2>
-            {t('Nieuw binnengekomen')} <span className="tk-count">{fresh.length}</span>
-          </h2>
+      <section className="tk-card tk-dash-block new">
+        <h2>
+          {t('Nieuw binnengekomen')} {fresh.length > 0 && <span className="tk-count">{fresh.length}</span>}
+        </h2>
+        {fresh.length === 0 ? (
+          <p className="tk-muted">{t('Geen nieuwe tickets. Nieuwe mails van klanten verschijnen hier.')}</p>
+        ) : (
           <ul className="tk-list">
             {fresh.slice(0, 8).map((x) => (
               <TicketRow key={x.id} ticket={x} showStatus={false} />
             ))}
           </ul>
-        </section>
-      )}
+        )}
+      </section>
 
-      {urgent.length > 0 && (
-        <section className="tk-card tk-dash-block urgent">
-          <h2>
-            {t('Urgent')} <span className="tk-count">{urgent.length}</span>
-          </h2>
+      <section className="tk-card tk-dash-block urgent">
+        <h2>
+          {t('Urgent')} {urgent.length > 0 && <span className="tk-count">{urgent.length}</span>}
+        </h2>
+        {urgent.length === 0 ? (
+          <p className="tk-muted">{t('Niets urgent. Tickets met hoge prioriteit of een termijn binnen 3 dagen staan hier.')}</p>
+        ) : (
           <ul className="tk-list">
             {urgent.slice(0, 8).map((x) => (
               <TicketRow key={x.id} ticket={x} showStatus={false} />
             ))}
           </ul>
-        </section>
-      )}
+        )}
+      </section>
 
       {(checks.length > 0 || ready.length > 0 || attention.length > 0) && (
         <section className="tk-card tk-alerts">
@@ -108,9 +108,11 @@ export default function Dashboard() {
         </section>
       )}
 
-      {(myTickets.length > 0 || myTasks.length > 0) && (
-        <section className="tk-card">
-          <h2>{t('Mijn werk')}</h2>
+      <section className="tk-card">
+        <h2>{t('Mijn werk')}</h2>
+        {myTickets.length === 0 && myTasks.length === 0 ? (
+          <p className="tk-muted">{t('Geen open werk. Tickets en taken die aan jou zijn toegewezen staan hier.')}</p>
+        ) : (
           <ul className="tk-list">
             {myTickets.slice(0, 6).map((x) => (
               <TicketRow key={x.id} ticket={x} showStatus={false} />
@@ -126,8 +128,8 @@ export default function Dashboard() {
               </li>
             ))}
           </ul>
-        </section>
-      )}
+        )}
+      </section>
     </>
   );
 }
