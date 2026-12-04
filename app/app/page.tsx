@@ -12,8 +12,7 @@ export default function Dashboard() {
   const { ws, me, customerFor, clientName } = useWorkspace();
   const open = ws.tickets.filter((x) => x.status !== 'afgehandeld');
   const fresh = open.filter(isNew).sort(byUrgency);
-  const urgent = open.filter((x) => isUrgent(x) && !isNew(x)).sort(byUrgency);
-  const myTickets = open.filter((x) => x.assigneeId === me.id && !isNew(x) && !isUrgent(x)).sort(byUrgency);
+  const myTickets = open.filter((x) => x.assigneeId === me.id && !isNew(x)).sort(byUrgency);
   const myTasks = ws.tasks.filter((x) => x.assigneeId === me.id && x.status !== 'klaar').sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999'));
   const today = new Date().toISOString().slice(0, 10);
   const checks = open.filter((x) => x.status === 'wachten' && x.followUpDate && x.followUpDate <= today);
@@ -40,7 +39,7 @@ export default function Dashboard() {
       <div className="tk-dash-cols">
         <section className="tk-card tk-dash-block new">
           <h2>
-            {t('Nieuwe tickets')} <span className="tk-count">{fresh.length}</span>
+            <Link href="/app/tickets">{t('Nieuwe tickets')}</Link> <span className="tk-count">{fresh.length}</span>
           </h2>
           <p className="tk-block-help">{t('Mails van klanten die nog niemand heeft geopend.')}</p>
           {fresh.length === 0 ? (
@@ -54,25 +53,9 @@ export default function Dashboard() {
           )}
         </section>
 
-        <section className="tk-card tk-dash-block urgent">
-          <h2>
-            {t('Dringend')} <span className="tk-count">{urgent.length}</span>
-          </h2>
-          <p className="tk-block-help">{t('Hoge prioriteit, of een termijn binnen 3 dagen.')}</p>
-          {urgent.length === 0 ? (
-            <p className="tk-block-none">{t('Geen tickets')}</p>
-          ) : (
-            <ul className="tk-list">
-              {urgent.slice(0, 8).map((x) => (
-                <TicketRow key={x.id} ticket={x} showStatus={false} />
-              ))}
-            </ul>
-          )}
-        </section>
-
         <section className="tk-card tk-dash-block">
           <h2>
-            {t('Mijn werk')} <span className="tk-count">{myTickets.length + myTasks.length}</span>
+            <Link href="/app/taken">{t('Mijn werk')}</Link> <span className="tk-count">{myTickets.length + myTasks.length}</span>
           </h2>
           <p className="tk-block-help">{t('Tickets en taken die aan jou zijn toegewezen.')}</p>
           {myTickets.length === 0 && myTasks.length === 0 ? (
