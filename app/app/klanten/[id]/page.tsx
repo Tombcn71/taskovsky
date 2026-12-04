@@ -11,7 +11,8 @@ import CustomerForm from '../../components/CustomerForm';
 import AgreementForm from '../../components/AgreementForm';
 import FileLink from '../../components/FileLink';
 import { ClientForm } from '../../components/forms';
-import { useConfirm } from '../../components/feedback';
+import { useConfirm, useToast } from '../../components/feedback';
+import { token } from '../../lib/tickets';
 import { Done, Empty, Modal, PageHead, StartCard, StatusPill, formatDate } from '../../components/ui';
 
 type Tab = 'werk' | 'documenten' | 'overeenkomsten' | 'gegevens';
@@ -21,6 +22,7 @@ export default function Klantkaart() {
   const router = useRouter();
   const { ws, space, update, isOwner } = useWorkspace();
   const confirm = useConfirm();
+  const toast = useToast();
   const [tab, setTab] = useState<Tab>('werk');
   const [modal, setModal] = useState<'' | 'bewerken' | 'project' | AgreementGroup>('');
   const [filter, setFilter] = useState('');
@@ -40,6 +42,17 @@ export default function Klantkaart() {
     agreements
       .filter((a) => a.group === g && (a.type !== 'arbeid' || isOwner))
       .filter((a) => (!filter || a.type === filter) && `${a.title} ${a.subject}`.toLowerCase().includes(q.toLowerCase()));
+
+  function portal() {
+    if (!c) return;
+    const tok = c.portalToken ?? token();
+    if (!c.portalToken) update((w) => ({ ...w, customers: (w.customers ?? []).map((x) => (x.id === id ? { ...x, portalToken: tok } : x)) }));
+    const url = `${window.location.origin}/portaal/${tok}`;
+    navigator.clipboard
+      .writeText(url)
+      .then(() => toast(t('Link naar het klantportaal gekopieerd')))
+      .catch(() => toast(url));
+  }
 
   async function remove() {
     if (!c) return;
@@ -80,6 +93,11 @@ export default function Klantkaart() {
             </div>
             <div className="tk-actions">
               {a.file && <FileLink file={a.file} />}
+              {a.quoteId && (ws.quotes ?? []).find((q) => q.id === a.quoteId)?.token && (
+                <a className="tk-btn" href={`/offerte/${(ws.quotes ?? []).find((q) => q.id === a.quoteId)?.token}`} target="_blank" rel="noreferrer">
+                  {t('Bekijken')}
+                </a>
+              )}
               <button className="tk-btn danger" onClick={() => removeAgreement(a.id, a.title)} aria-label={t('Verwijderen')}>
                 ×
               </button>
@@ -103,6 +121,9 @@ export default function Klantkaart() {
           <div className="tk-actions">
             <button className="tk-btn" onClick={() => setModal('bewerken')}>
               {t('Bewerken')}
+            </button>
+            <button className="tk-btn" onClick={portal}>
+              {t('Klantportaal')}
             </button>
             <button className="tk-btn primary" onClick={() => setModal('project')}>
               {t('+ Project')}
@@ -173,6 +194,26 @@ export default function Klantkaart() {
           </>
         ))}
 
+      {tab === 'documenten' && (ws.quotes ?? []).some((q) => q.customerId === id) && (
+        <section className="tk-card">
+          <h2>{t('Offertes')}</h2>
+          <ul className="tk-list">
+            {(ws.quotes ?? [])
+              .filter((q) => q.customerId === id)
+              .map((q) => (
+                <li key={q.id}>
+                  <Link href={`/app/offertes/${q.id}`}>
+                    <strong>
+                      {q.number} · {q.title}
+                    </strong>
+                    <small>{formatDate(q.createdAt)}</small>
+                  </Link>
+                  {q.status === 'geaccepteerd' ? <Done>{t('Geaccepteerd')}</Done> : <span className="tk-pill s-bezig">{t(q.status === 'verzonden' ? 'Verzonden' : 'Concept')}</span>}
+                </li>
+              ))}
+          </ul>
+        </section>
+      )}
       {tab === 'documenten' && (
         <section className="tk-card">
           {docs.length === 0 ? (

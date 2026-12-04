@@ -1,0 +1,33 @@
+/* offerte (scherm en afdrukken als PDF) */
+.qd { display: flex; flex-direction: column; gap: 20px; color: #0f172a; font-family: var(--font-ui); }
+.qd-page { padding: 48px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }
+.qd-cover { min-height: 620px; display: flex; flex-direction: column; }
+.qd-head { display: flex; justify-content: space-between; gap: 24px; }
+.qd-logo { max-width: 200px; max-height: 80px; object-fit: contain; }
+.qd-org { font-family: var(--font-brand); font-size: 22px; }
+.qd-org-lines { text-align: right; font-size: 13px; color: #64748b; line-height: 1.5; }
+.qd-cover-body { margin-top: auto; padding-top: 80px; }
+.qd-label { margin-bottom: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #6d28d9; }
+.qd h1 { font-family: var(--font-brand); font-size: 36px; font-weight: 800; letter-spacing: -0.02em; }
+.qd-number { margin: 8px 0 40px; color: #64748b; }
+.qd-to { display: flex; flex-direction: column; gap: 2px; }
+.qd-intro { margin-top: 32px; max-width: 520px; line-height: 1.6; }
+.qd h2 { margin-bottom: 16px; font-family: var(--font-brand); font-size: 22px; }
+.qd h3 { margin: 24px 0 10px; font-size: 15px; }
+.qd-table { width: 100%; border-collapse: collapse; }
+.qd-table th, .qd-table td { padding: 10px 0; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+.qd-table th { width: 40%; font-weight: 600; }
+.qd-list { padding-left: 20px; list-style: disc; line-height: 1.8; }
+.qd-scope { white-space: pre-wrap; line-height: 1.6; margin-bottom: 16px; }
+.qd-terms { margin-top: 28px; font-size: 13px; color: #64748b; }
+.qd-signature { display: flex; align-items: center; gap: 24px; margin-top: 32px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+.qd-signature img { max-width: 220px; max-height: 90px; }
+.qd-typed { font-family: var(--font-hand), cursive; font-size: 34px; }
+.qd-signature p { font-size: 13px; line-height: 1.5; color: #334155; }
+@media (max-width: 640px) { .qd-page { padding: 24px; } .qd-cover { min-height: 0; } .qd h1 { font-size: 26px; } }
+@media print {
+  body * { visibility: hidden; }
+  .qd, .qd * { visibility: visible; }
+  .qd { position: absolute; inset: 0; gap: 0; }
+  .qd-page { border: 0; border-radius: 0; break-after: page; }
+}

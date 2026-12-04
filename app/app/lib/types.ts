@@ -65,6 +65,9 @@ export interface Applicant {
 export interface Space extends Applicant {
   id: string;
   btw: string;
+  /** Logo voor het voorblad van offertes en de algemene voorwaarden (pdf). */
+  logo?: Attachment;
+  terms?: Attachment;
   /** Medewerkers met toegang; de eigenaar ziet altijd alles. */
   memberIds: string[];
 }
@@ -98,6 +101,58 @@ export interface Customer {
   btw: string;
   language: CustomerLang;
   notes: string;
+  /** Vaste link naar het klantportaal. */
+  portalToken?: string;
+}
+
+/** Offerte (punt 7 en 8). */
+export interface QuoteRate {
+  service: string;
+  /** per eenheid | per uur | op aanvraag */
+  unit: 'eenheid' | 'uur' | 'aanvraag';
+  price: string;
+  /** Bijv. "per begonnen groep van 10 extra boekingen" */
+  unitLabel: string;
+}
+
+export interface QuoteSignature {
+  name: string;
+  email: string;
+  /** Getekend (png als data-URL) of getypt in een handschriftletter. */
+  image?: string;
+  typed?: string;
+  at: string;
+  timezone: string;
+}
+
+export interface Quote {
+  id: string;
+  spaceId: string;
+  customerId: string;
+  kind: 'abonnement' | 'eenmalig';
+  number: string;
+  title: string;
+  status: 'concept' | 'verzonden' | 'geaccepteerd';
+  createdAt: string;
+  validUntil: string;
+  intro: string;
+  /** Abonnement */
+  monthlyPrice: string;
+  included: string[];
+  bookingLimit: string;
+  adviceHours: string;
+  advicePeriod: 'maand' | 'jaar';
+  rates: QuoteRate[];
+  /** Eenmalige dienst */
+  scope: string;
+  price: string;
+  executionDate: string;
+  /** Verzonden: link en de meegestuurde versie. */
+  token?: string;
+  sentAt?: string;
+  sent?: Omit<Quote, 'sent' | 'signature' | 'token' | 'status'> & { termsName?: string; terms?: Attachment; customerSnapshot?: Customer; org?: { name: string; address: string; postcode: string; city: string; kvk: string; email: string; phone: string; logo?: Attachment } };
+  signature?: QuoteSignature;
+  acceptedAt?: string;
 }
 
 export type AgreementGroup = 'kantoor' | 'overig';
@@ -299,5 +354,6 @@ export interface Workspace {
   customers: Customer[];
   agreements: Agreement[];
   timeEntries: TimeEntry[];
+  quotes: Quote[];
   log: LogEntry[];
 }

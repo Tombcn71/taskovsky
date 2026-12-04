@@ -59,6 +59,7 @@ export const spaces = pgTable(
     kvk: text('kvk').notNull().default(''),
     btw: text('btw').notNull().default(''),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    extra: jsonb('extra'), // logo, algemene voorwaarden
   },
   (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('spaces_org_idx').on(t.orgId)],
 );
@@ -106,9 +107,26 @@ export const customers = pgTable(
     btw: text('btw').notNull().default(''),
     language: text('language').notNull().default('pl'),
     notes: text('notes').notNull().default(''),
+    portalToken: text('portal_token'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('customers_org_idx').on(t.orgId)],
+);
+
+/** Offertes (punt 7 en 8). */
+export const quotes = pgTable(
+  'quotes',
+  {
+    id: text('id').notNull(),
+    orgId: orgId(),
+    spaceId: text('space_id').notNull(),
+    customerId: text('customer_id').notNull(),
+    status: text('status').notNull().default('concept'),
+    token: text('token'),
+    data: jsonb('data').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('quotes_org_idx').on(t.orgId), index('quotes_token_idx').on(t.token)],
 );
 
 /** Overeenkomsten op de klantkaart. */

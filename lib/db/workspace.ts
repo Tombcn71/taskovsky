@@ -6,11 +6,11 @@ import 'server-only';
 import { and, desc, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
 import type { PgTable } from 'drizzle-orm/pg-core';
-import { db, activity, agreements, timeEntries, customers, documents, letters, members, projects, spaceMembers, spaces, tasks, templates, tickets, workspaces } from './index';
+import { db, activity, agreements, quotes, timeEntries, customers, documents, letters, members, projects, spaceMembers, spaces, tasks, templates, tickets, workspaces } from './index';
 import type { Changes } from './changes';
 import { PLANS, TRIAL_DAYS } from '../plans';
 import { DEFAULT_CONTRACTS, DEFAULT_MESSAGES, createWorkspace, newSpace, uid } from '@/app/app/lib/seed';
-import type { Assessment, ContractType, CustomerLang, Ticket, ReminderSettings, ScheduleException, WeekSchedule, Letter, TemplateKind, Workspace } from '@/app/app/lib/types';
+import type { Assessment, Attachment, ContractType, CustomerLang, Quote, Ticket, ReminderSettings, ScheduleException, WeekSchedule, Letter, TemplateKind, Workspace } from '@/app/app/lib/types';
 
 type Stmt = BatchItem<'pg'>;
 
@@ -36,7 +36,7 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
   const [ws] = await db.select().from(workspaces).where(eq(workspaces.id, tenant));
   if (!ws) return null;
 
-  const [m, s, sm, p, tk, tc, l, tp, a, dc, cu, ag, te] = await Promise.all([
+  const [m, s, sm, p, tk, tc, l, tp, a, dc, cu, ag, te, qu] = await Promise.all([
     db.select().from(members).where(eq(members.orgId, tenant)),
     db.select().from(spaces).where(eq(spaces.orgId, tenant)).orderBy(spaces.createdAt),
     db.select().from(spaceMembers).where(eq(spaceMembers.orgId, tenant)),
@@ -50,6 +50,7 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
     db.select().from(customers).where(eq(customers.orgId, tenant)).orderBy(customers.name),
     db.select().from(agreements).where(eq(agreements.orgId, tenant)),
     db.select().from(timeEntries).where(eq(timeEntries.orgId, tenant)),
+    db.select().from(quotes).where(eq(quotes.orgId, tenant)).orderBy(desc(quotes.createdAt)),
   ]);
 
   // bestaande kantoren krijgen één keer de standaardcontracten en -berichten erbij
@@ -129,9 +130,11 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
       kvk: x.kvk,
       btw: x.btw,
       memberIds: sm.filter((r) => r.spaceId === x.id).map((r) => r.memberId),
+      ...((x.extra as { logo?: Attachment; terms?: Attachment } | null) ?? {}),
     })),
     clients: p.map((x) => ({ id: x.id, spaceId: x.spaceId, name: x.name, customerId: x.customerId ?? undefined })),
-    customers: cu.map(({ orgId: _o, createdAt: _c, ...x }) => ({ ...x, kind: x.kind as 'bedrijf' | 'particulier', language: x.language as CustomerLang })),
+    customers: cu.map(({ orgId: _o, createdAt: _c, ...x }) => ({ ...x, kind: x.kind as 'bedrijf' | 'particulier', language: x.language as CustomerLang, portalToken: x.portalToken ?? undefined })),
+    quotes: qu.map((x) => ({ ...(x.data as Quote), id: x.id, spaceId: x.spaceId, customerId: x.customerId, status: x.status as Quote['status'], token: x.token ?? undefined })),
     agreements: ag.map((x) => ({
       id: x.id,
       customerId: x.customerId,
@@ -218,7 +221,7 @@ export async function applyChanges(tenant: string, c: Changes) {
         upsert(
           spaces,
           // volgorde van de tabbladen = volgorde van aanmaken (bij bijwerken blijft created_at staan)
-          up.map(({ memberIds: _m, ...x }, i) => ({ ...org, ...x, createdAt: new Date(Date.now() + i) })),
+          up.map(({ memberIds: _m, logo, terms, ...x }, i) => ({ ...org, ...x, extra: { logo, terms }, createdAt: new Date(Date.now() + i) })),
           ['createdAt'],
         ),
       );
@@ -238,7 +241,7 @@ export async function applyChanges(tenant: string, c: Changes) {
       stmts.push(db.delete(customers).where(and(eq(customers.orgId, tenant), inArray(customers.id, c.customers.delete))));
       stmts.push(db.delete(agreements).where(and(eq(agreements.orgId, tenant), inArray(agreements.customerId, c.customers.delete))));
     }
-    if (c.customers.upsert.length) stmts.push(upsert(customers, c.customers.upsert.map((x) => ({ ...org, ...x })), ['createdAt']));
+    if (c.customers.upsert.length) stmts.push(upsert(customers, c.customers.upsert.map((x) => ({ ...org, ...x, portalToken: x.portalToken ?? null })), ['createdAt']));
   }
 
   if (c.timeEntries) {
@@ -260,6 +263,22 @@ export async function applyChanges(tenant: string, c: Changes) {
             startedAt: x.startedAt ? new Date(x.startedAt) : null,
           })),
         ),
+      );
+  }
+
+  if (c.quotes) {
+    if (c.quotes.delete.length) stmts.push(db.delete(quotes).where(and(eq(quotes.orgId, tenant), inArray(quotes.id, c.quotes.delete))));
+    if (c.quotes.upsert.length)
+      stmts.push(
+        db
+          .insert(quotes)
+          .values(c.quotes.upsert.map((x) => ({ ...org, id: x.id, spaceId: x.spaceId, customerId: x.customerId, status: x.status, token: x.token ?? null, data: x, createdAt: new Date(x.createdAt) })))
+          .onConflictDoUpdate({
+            target: [quotes.orgId, quotes.id],
+            set: excludedSet(quotes, ['orgId', 'id', 'createdAt']) as never,
+            // een door de klant geaccepteerde offerte blijft zoals hij is getekend
+            setWhere: sql`${quotes.status} <> 'geaccepteerd'`,
+          }),
       );
   }
 
@@ -450,6 +469,7 @@ export async function wipeWorkspace(tenant: string) {
     db.delete(customers).where(eq(customers.orgId, tenant)),
     db.delete(agreements).where(eq(agreements.orgId, tenant)),
     db.delete(timeEntries).where(eq(timeEntries.orgId, tenant)),
+    db.delete(quotes).where(eq(quotes.orgId, tenant)),
     db.delete(members).where(eq(members.orgId, tenant)),
     db.delete(workspaces).where(eq(workspaces.id, tenant)),
   ]);

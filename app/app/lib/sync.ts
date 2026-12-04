@@ -26,6 +26,7 @@ export function diffWorkspace(prev: Workspace, next: Workspace): Changes | null 
     customers: diffList(prev.customers ?? [], next.customers ?? []),
     agreements: diffList(prev.agreements ?? [], next.agreements ?? []),
     timeEntries: diffList(prev.timeEntries ?? [], next.timeEntries ?? []),
+    quotes: diffList(prev.quotes ?? [], next.quotes ?? []),
   };
   // nieuwe activiteit staat bovenaan de lijst
   const head = prev.log[0];

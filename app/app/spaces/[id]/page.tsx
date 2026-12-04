@@ -8,6 +8,7 @@ import { ticketAddress } from '../../lib/seed';
 import type { Space } from '../../lib/types';
 import { t } from '../../lib/i18n';
 import { Empty, PageHead } from '../../components/ui';
+import { readFile } from '../../components/forms';
 import { useConfirm, useToast } from '../../components/feedback';
 
 const FIELDS: { key: keyof Space; label: string; wide?: boolean }[] = [
@@ -38,6 +39,15 @@ export default function SpaceSettings() {
   function save(e: FormEvent) {
     e.preventDefault();
     update((w) => ({ ...w, spaces: w.spaces.map((s) => (s.id === id ? space : s)) }), `Space bijgewerkt: ${space.name}`);
+  }
+
+  async function upload(kind: 'logo' | 'terms', f: File | undefined) {
+    if (!f) return;
+    const max = kind === 'logo' ? 1024 * 1024 : 3 * 1024 * 1024;
+    if (f.size > max) return toast(t(kind === 'logo' ? 'Het logo mag maximaal 1 MB zijn.' : 'Bestand is groter dan 3 MB.'), 'error');
+    const file = await readFile(f);
+    update((w) => ({ ...w, spaces: w.spaces.map((x) => (x.id === id ? { ...x, [kind]: file } : x)) }), kind === 'logo' ? 'Logo opgeslagen' : 'Algemene voorwaarden opgeslagen');
+    setForm({ ...space, [kind]: file });
   }
 
   function toggleMember(memberId: string) {
@@ -126,6 +136,34 @@ export default function SpaceSettings() {
           <button className="tk-btn primary">{t('Opslaan')}</button>
         </div>
       </form>
+
+      <section className="tk-card">
+        <h2>{t('Logo en algemene voorwaarden')}</h2>
+        <p className="tk-muted tk-card-sub">{t('Het logo staat op het voorblad van offertes. De algemene voorwaarden (pdf) gaan automatisch als bijlage mee met elke offerte.')}</p>
+        <div className="tk-uploads">
+          <div>
+            <strong>{t('Logo')}</strong>
+            {found.logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="tk-logo-preview" src={`data:${found.logo.mediaType};base64,${found.logo.data}`} alt="" />
+            ) : (
+              <p className="tk-muted">{t('Nog geen logo')}</p>
+            )}
+            <label className="tk-btn">
+              {t(found.logo ? 'Vervangen' : 'Uploaden')}
+              <input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden onChange={(e) => upload('logo', e.target.files?.[0])} />
+            </label>
+          </div>
+          <div>
+            <strong>{t('Algemene voorwaarden')}</strong>
+            <p className="tk-muted">{found.terms ? `📄 ${found.terms.name}` : t('Nog geen voorwaarden')}</p>
+            <label className="tk-btn">
+              {t(found.terms ? 'Vervangen' : 'Uploaden')}
+              <input type="file" accept="application/pdf" hidden onChange={(e) => upload('terms', e.target.files?.[0])} />
+            </label>
+          </div>
+        </div>
+      </section>
 
       <section className="tk-card">
         <h2>{t('Ticketadres')}</h2>

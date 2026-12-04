@@ -23,6 +23,7 @@ const NAV = [
   { href: '/app/taken', label: 'Taken', icon: 'M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9' },
   { href: '/app/tickets', label: 'Tickets', icon: 'M3 8a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 000-4V8z' },
   { href: '/app/documenten', label: 'Documenten', icon: SPARKLES },
+  { href: '/app/offertes', label: 'Offertes', icon: 'M9 12h6M9 16h6M9 8h2M5 3h10l4 4v14H5z' },
   { href: '/app/tijd', label: 'Tijd', icon: 'M12 7v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18z' },
   { href: '/app/team', label: 'Team', icon: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8M22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8' },
   { href: '/app/abonnement', label: 'Abonnement', icon: 'M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7zM3 10h18M7 15h4' },

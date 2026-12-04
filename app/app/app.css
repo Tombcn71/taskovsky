@@ -736,3 +736,15 @@
 .tk-langs span { padding: 1px 6px; border-radius: 4px; background: var(--chip); color: var(--muted); font-size: 11px; font-weight: 700; }
 .tk-langs span.on { background: var(--purple-soft); color: var(--accent); }
 @media (max-width: 860px) { .tk-handover-cols { grid-template-columns: 1fr; } }
+
+/* offertes */
+.tk-quote-preview { min-width: 0; }
+.tk-quote-preview.wide { grid-column: 1 / -1; }
+.tk-quote-preview .qd-page { padding: 32px; }
+.tk-inline { display: flex; gap: 8px; }
+.tk-rate { display: grid; grid-template-columns: 1.2fr 0.9fr 0.7fr 1.4fr auto; gap: 8px; margin-bottom: 8px; }
+.tk-uploads { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.tk-uploads > div { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.tk-uploads label.tk-btn { cursor: pointer; }
+.tk-logo-preview { max-width: 180px; max-height: 70px; object-fit: contain; }
+@media (max-width: 860px) { .tk-rate { grid-template-columns: 1fr 1fr; } .tk-uploads { grid-template-columns: 1fr; } }
