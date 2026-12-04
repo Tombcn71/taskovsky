@@ -276,6 +276,13 @@ export interface Ticket {
   rating?: Rating;
   /** Lage beoordeling: aandacht nodig. */
   attention?: boolean;
+  /** Uit een e-mail: verdere bijlagen, afzender en of de klant automatisch is aangemaakt. */
+  files?: Attachment[];
+  fromEmail?: string;
+  source?: string;
+  newCustomer?: boolean;
+  emailIds?: string[];
+  messageIds?: string[];
 }
 
 export interface ChecklistItem {

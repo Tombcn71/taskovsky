@@ -376,6 +376,10 @@ const PL: Record<string, string> = {
   'Ticket gekoppeld aan klant': 'Zgłoszenie przypisane do klienta',
   'Mijn tickets': 'Moje zgłoszenia',
 
+  // mail wordt ticket
+  'Nieuwe klant automatisch aangemaakt uit deze mail.': 'Nowy klient utworzony automatycznie z tej wiadomości.',
+  'Vul de gegevens aan': 'Uzupełnij dane',
+
   // rustig dashboard
   'Geen tickets': 'Brak zgłoszeń',
   'Geen tickets of taken': 'Brak zgłoszeń i zadań',

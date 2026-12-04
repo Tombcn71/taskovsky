@@ -101,6 +101,12 @@ export default function TicketDetail() {
         </div>
       </header>
 
+      {ticket.newCustomer && customer && (
+        <p className="tk-notice">
+          {t('Nieuwe klant automatisch aangemaakt uit deze mail.')} <Link href={`/app/klanten/${customer.id}`}>{t('Vul de gegevens aan')}</Link>
+        </p>
+      )}
+
       {/* 2. het bericht van de klant */}
       <section className="tk-card tk-bigmessage">
         <p className="tk-message">{ticket.message || '—'}</p>
@@ -110,6 +116,12 @@ export default function TicketDetail() {
             <FileLink file={ticket.attachment} label={t('Bekijken')} />
           </p>
         )}
+        {(ticket.files ?? []).map((f) => (
+          <p key={f.name} className="tk-file">
+            <span>📄 {f.name}</span>
+            <FileLink file={f} label={t('Bekijken')} />
+          </p>
+        ))}
       </section>
 
       {closed && ticket.closingMessage && (

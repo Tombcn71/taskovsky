@@ -861,3 +861,5 @@
 .tk-block-none { padding: 18px 0; color: var(--muted); font-size: 15px; }
 .tk-dash-cols .tk-card { min-height: 220px; }
 @media (max-width: 1100px) { .tk-dash-cols { grid-template-columns: 1fr; } }
+.tk-notice { padding: 10px 14px; border: 1px solid var(--lavender); border-radius: var(--r-btn); background: var(--purple-soft); color: var(--ink); font-size: 14px; }
+.tk-notice a { color: var(--accent); font-weight: 600; }
