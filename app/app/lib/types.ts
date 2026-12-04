@@ -35,6 +35,50 @@ export interface Client {
   id: string;
   spaceId: string;
   name: string;
+  /** Klant waarvoor dit project is (leeg = intern project). */
+  customerId?: string;
+}
+
+/** Talen voor berichten aan klanten (punt 4 van het ontwerp). */
+export type CustomerLang = 'pl' | 'en' | 'nl' | 'sk' | 'uk' | 'ro' | 'es' | 'ru';
+
+/** Klantkaart: een klant van het kantoor. */
+export interface Customer {
+  id: string;
+  spaceId: string;
+  name: string;
+  kind: 'bedrijf' | 'particulier';
+  contact: string;
+  email: string;
+  phone: string;
+  address: string;
+  postcode: string;
+  city: string;
+  kvk: string;
+  bsn: string;
+  btw: string;
+  language: CustomerLang;
+  notes: string;
+}
+
+export type AgreementGroup = 'kantoor' | 'overig';
+
+/** Overeenkomst op de klantkaart (met het kantoor, of overig zoals lease of verzekering). */
+export interface Agreement {
+  id: string;
+  customerId: string;
+  group: AgreementGroup;
+  /** abonnement | opdracht | aanvulling | lease | krediet | verzekering | arbeid | overig */
+  type: string;
+  title: string;
+  /** "Betreft", bijv. VW Transporter */
+  subject: string;
+  signedAt: string;
+  file?: Attachment;
+  /** Bij arbeidsovereenkomsten: naam van het personeelslid. */
+  employee?: string;
+  /** Uit een geaccepteerde offerte. */
+  quoteId?: string;
 }
 
 export type TaskStatus = 'todo' | 'bezig' | 'klaar';
@@ -155,5 +199,7 @@ export interface Workspace {
   tickets: Ticket[];
   templates: Template[];
   docs: Doc[];
+  customers: Customer[];
+  agreements: Agreement[];
   log: LogEntry[];
 }

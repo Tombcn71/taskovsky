@@ -23,6 +23,8 @@ export function diffWorkspace(prev: Workspace, next: Workspace): Changes | null 
     tickets: diffList(prev.tickets, next.tickets),
     templates: diffList(prev.templates, next.templates),
     docs: diffList(prev.docs ?? [], next.docs ?? []),
+    customers: diffList(prev.customers ?? [], next.customers ?? []),
+    agreements: diffList(prev.agreements ?? [], next.agreements ?? []),
   };
   // nieuwe activiteit staat bovenaan de lijst
   const head = prev.log[0];

@@ -78,8 +78,55 @@ export const projects = pgTable(
     orgId: orgId(),
     spaceId: text('space_id').notNull(),
     name: text('name').notNull(),
+    customerId: text('customer_id'),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('projects_org_idx').on(t.orgId), index('projects_space_idx').on(t.spaceId)],
+);
+
+/** Klantkaart: klanten van het kantoor. */
+export const customers = pgTable(
+  'customers',
+  {
+    id: text('id').notNull(),
+    orgId: orgId(),
+    spaceId: text('space_id').notNull(),
+    name: text('name').notNull(),
+    kind: text('kind').notNull().default('bedrijf'),
+    contact: text('contact').notNull().default(''),
+    email: text('email').notNull().default(''),
+    phone: text('phone').notNull().default(''),
+    address: text('address').notNull().default(''),
+    postcode: text('postcode').notNull().default(''),
+    city: text('city').notNull().default(''),
+    kvk: text('kvk').notNull().default(''),
+    bsn: text('bsn').notNull().default(''),
+    btw: text('btw').notNull().default(''),
+    language: text('language').notNull().default('pl'),
+    notes: text('notes').notNull().default(''),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('customers_org_idx').on(t.orgId)],
+);
+
+/** Overeenkomsten op de klantkaart. */
+export const agreements = pgTable(
+  'agreements',
+  {
+    id: text('id').notNull(),
+    orgId: orgId(),
+    customerId: text('customer_id').notNull(),
+    group: text('group').notNull().default('kantoor'), // kantoor | overig
+    type: text('type').notNull().default('overig'),
+    title: text('title').notNull().default(''),
+    subject: text('subject').notNull().default(''),
+    signedAt: text('signed_at').notNull().default(''),
+    employee: text('employee'),
+    quoteId: text('quote_id'),
+    fileName: text('file_name'),
+    fileType: text('file_type'),
+    fileData: text('file_data'),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('agreements_org_idx').on(t.orgId), index('agreements_customer_idx').on(t.customerId)],
 );
 
 export const tasks = pgTable(

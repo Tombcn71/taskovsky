@@ -21,7 +21,7 @@ const selectDefaults = (type: ContractType) =>
  * Nieuw: pas na "Genereer" wordt het document opgeslagen.
  */
 export default function DocEditor({ docId, kind: newKind = 'brief', projectId, ticketId: newTicketId }: { docId?: string; kind?: TemplateKind; projectId?: string; ticketId?: string }) {
-  const { ws, space, me, update, uid, memberName } = useWorkspace();
+  const { ws, space, me, update, uid, memberName, customerOf } = useWorkspace();
   const router = useRouter();
   const toast = useToast();
   const confirm = useConfirm();
@@ -57,6 +57,9 @@ export default function DocEditor({ docId, kind: newKind = 'brief', projectId, t
 
   if (docId && !existing) return <p className="tk-empty">{t('Document niet gevonden.')}</p>;
 
+  // aanvrager / partij: de klant van het project (klantkaart), anders de organisatie (space)
+  const customer = customerOf(clientId || undefined);
+  const party = customer ? { ...customer, kind: customer.kind } : space;
   const isRegeling = kind === 'brief' && (tpl?.name ?? '').toLowerCase().includes('regeling');
   const regeling = plan(assessment.bedrag, assessment.termijnen, assessment.eerste_termijn);
   const calc = kind === 'contract' ? contractCalc(type, fields) : null;
@@ -108,8 +111,8 @@ export default function DocEditor({ docId, kind: newKind = 'brief', projectId, t
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(
           kind === 'brief'
-            ? { templateName: tpl.name, templateInstructions: tpl.instructions, client: space, assessment: a, extra, officeName: ws.orgName, employeeName: me.name }
-            : { templateName: tpl.name, templateInstructions: tpl.instructions, contractType: type, company: space, fields, officeName: ws.orgName, employeeName: me.name },
+            ? { templateName: tpl.name, templateInstructions: tpl.instructions, client: party, assessment: a, extra, officeName: space?.name ?? ws.orgName, employeeName: me.name }
+            : { templateName: tpl.name, templateInstructions: tpl.instructions, contractType: type, company: party, fields, officeName: space?.name ?? ws.orgName, employeeName: me.name },
         ),
       });
       const json = await res.json();
@@ -278,7 +281,7 @@ export default function DocEditor({ docId, kind: newKind = 'brief', projectId, t
               <header className="tk-pane-head">
                 <h2>{t('Formulier')}</h2>
               </header>
-              <p className="tk-muted tk-card-sub">{t('Partij 1 is {name} (gegevens uit de space).', { name: space?.name ?? '' })}</p>
+              <p className="tk-muted tk-card-sub">{customer ? t('Partij 1 is {name} (gegevens van de klantkaart).', { name: customer.name }) : t('Partij 1 is {name} (gegevens uit de space).', { name: space?.name ?? '' })}</p>
               <div className="tk-fields">
                 {CONTRACT_FIELDS[type].map((f) => (
                   <label key={f.key}>

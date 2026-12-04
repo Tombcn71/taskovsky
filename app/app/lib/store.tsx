@@ -209,8 +209,13 @@ export function useWorkspace() {
     tasks: all.tasks.filter((t) => ids.has(t.clientId)),
     tickets: all.tickets.filter((t) => ids.has(t.clientId)),
     docs: (all.docs ?? []).filter((d) => d.spaceId === space?.id || (d.clientId && ids.has(d.clientId))),
+    customers: (all.customers ?? []).filter((c) => c.spaceId === space?.id),
+    agreements: (all.agreements ?? []).filter((a) => (all.customers ?? []).some((c) => c.id === a.customerId && c.spaceId === space?.id)),
   };
   const memberName = (id: string) => all.members.find((m) => m.id === id)?.name ?? '—';
   const clientName = (id: string) => all.clients.find((c) => c.id === id)?.name ?? '—';
-  return { ws, space, me, isOwner, update, memberName, clientName, uid };
+  const customerName = (id?: string) => (all.customers ?? []).find((c) => c.id === id)?.name ?? '';
+  /** Klant van een project (via project → klant). */
+  const customerOf = (projectId?: string) => (all.customers ?? []).find((c) => c.id === all.clients.find((p) => p.id === projectId)?.customerId);
+  return { ws, space, me, isOwner, update, memberName, clientName, customerName, customerOf, uid };
 }

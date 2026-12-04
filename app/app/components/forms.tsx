@@ -6,14 +6,15 @@ import type { Attachment, Client, Task, Ticket } from '../lib/types';
 import { t as tr } from '../lib/i18n';
 import { useConfirm, useToast } from './feedback';
 
-export function ClientForm({ initial, onDone }: { initial?: Client; onDone: (id: string) => void }) {
-  const { update, uid, space } = useWorkspace();
+export function ClientForm({ initial, customerId, onDone }: { initial?: Client; customerId?: string; onDone: (id: string) => void }) {
+  const { ws, update, uid, space } = useWorkspace();
   const [name, setName] = useState(initial?.name ?? '');
+  const [customer, setCustomer] = useState(initial?.customerId ?? customerId ?? '');
 
   function submit(e: FormEvent) {
     e.preventDefault();
     const id = initial?.id ?? uid();
-    const c: Client = { id, spaceId: initial?.spaceId ?? space?.id ?? '', name: name.trim() };
+    const c: Client = { id, spaceId: initial?.spaceId ?? space?.id ?? '', name: name.trim(), customerId: customer || undefined };
     update(
       (ws) => ({
         ...ws,
@@ -28,7 +29,18 @@ export function ClientForm({ initial, onDone }: { initial?: Client; onDone: (id:
     <form className="tk-form" onSubmit={submit}>
       <label>
         {tr('Naam')}
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={tr('Bijv. Boekhouding')} required />
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={tr('Bijv. Jaarrekening 2026')} required />
+      </label>
+      <label>
+        {tr('Klant (optioneel)')}
+        <select value={customer} onChange={(e) => setCustomer(e.target.value)}>
+          <option value="">{tr('— Intern project, geen klant —')}</option>
+          {(ws.customers ?? []).map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
       </label>
       <button className="tk-btn primary">{tr('Opslaan')}</button>
     </form>

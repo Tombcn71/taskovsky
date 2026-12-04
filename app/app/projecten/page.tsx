@@ -9,7 +9,7 @@ import { Empty, Modal, PageHead, StartCard } from '../components/ui';
 import { t } from '../lib/i18n';
 
 export default function Projecten() {
-  const { ws, space } = useWorkspace();
+  const { ws, space, customerName } = useWorkspace();
   const router = useRouter();
   const [q, setQ] = useState('');
   const [adding, setAdding] = useState(false);
@@ -53,6 +53,7 @@ export default function Projecten() {
           return (
             <Link key={c.id} href={`/app/projecten/${c.id}`} className="tk-card tk-client">
               <h3>{c.name}</h3>
+              <p className="tk-muted">{customerName(c.customerId) || t('Intern project')}</p>
               <div className="tk-client-meta">
                 <span>{t('{n} open taken', { n: openTasks })}</span>
                 <span>{t('{n} open tickets', { n: openTickets })}</span>

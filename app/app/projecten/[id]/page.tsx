@@ -16,7 +16,7 @@ type Tab = 'taken' | 'tickets' | 'documenten';
 export default function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { ws, space, update } = useWorkspace();
+  const { ws, space, update, customerOf } = useWorkspace();
   const confirm = useConfirm();
   const [tab, setTab] = useState<Tab>('taken');
   const [modal, setModal] = useState<'' | 'taak' | 'ticket' | 'bewerken'>('');
@@ -50,7 +50,7 @@ export default function ProjectDetail() {
       </Link>
       <PageHead
         title={client.name}
-        sub={space?.name}
+        sub={customerOf(client.id)?.name ? `${t('Klant')}: ${customerOf(client.id)?.name}` : t('Intern project')}
         action={
           <div className="tk-actions">
             <button className="tk-btn" onClick={() => setModal('bewerken')}>

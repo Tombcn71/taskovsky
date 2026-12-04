@@ -6,11 +6,11 @@ import 'server-only';
 import { and, desc, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
 import type { PgTable } from 'drizzle-orm/pg-core';
-import { db, activity, documents, letters, members, projects, spaceMembers, spaces, tasks, templates, tickets, workspaces } from './index';
+import { db, activity, agreements, customers, documents, letters, members, projects, spaceMembers, spaces, tasks, templates, tickets, workspaces } from './index';
 import type { Changes } from './changes';
 import { PLANS, TRIAL_DAYS } from '../plans';
 import { DEFAULT_CONTRACTS, createWorkspace, newSpace, uid } from '@/app/app/lib/seed';
-import type { Assessment, ContractType, Letter, TemplateKind, Workspace } from '@/app/app/lib/types';
+import type { Assessment, ContractType, CustomerLang, Letter, TemplateKind, Workspace } from '@/app/app/lib/types';
 
 type Stmt = BatchItem<'pg'>;
 
@@ -36,7 +36,7 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
   const [ws] = await db.select().from(workspaces).where(eq(workspaces.id, tenant));
   if (!ws) return null;
 
-  const [m, s, sm, p, tk, tc, l, tp, a, dc] = await Promise.all([
+  const [m, s, sm, p, tk, tc, l, tp, a, dc, cu, ag] = await Promise.all([
     db.select().from(members).where(eq(members.orgId, tenant)),
     db.select().from(spaces).where(eq(spaces.orgId, tenant)).orderBy(spaces.createdAt),
     db.select().from(spaceMembers).where(eq(spaceMembers.orgId, tenant)),
@@ -47,6 +47,8 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
     db.select().from(templates).where(eq(templates.orgId, tenant)),
     db.select().from(activity).where(eq(activity.orgId, tenant)).orderBy(desc(activity.at)).limit(200),
     db.select().from(documents).where(eq(documents.orgId, tenant)).orderBy(desc(documents.createdAt)),
+    db.select().from(customers).where(eq(customers.orgId, tenant)).orderBy(customers.name),
+    db.select().from(agreements).where(eq(agreements.orgId, tenant)),
   ]);
 
   // bestaande kantoren krijgen één keer de standaardcontracten erbij
@@ -106,7 +108,20 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
       btw: x.btw,
       memberIds: sm.filter((r) => r.spaceId === x.id).map((r) => r.memberId),
     })),
-    clients: p.map((x) => ({ id: x.id, spaceId: x.spaceId, name: x.name })),
+    clients: p.map((x) => ({ id: x.id, spaceId: x.spaceId, name: x.name, customerId: x.customerId ?? undefined })),
+    customers: cu.map(({ orgId: _o, createdAt: _c, ...x }) => ({ ...x, kind: x.kind as 'bedrijf' | 'particulier', language: x.language as CustomerLang })),
+    agreements: ag.map((x) => ({
+      id: x.id,
+      customerId: x.customerId,
+      group: x.group as 'kantoor' | 'overig',
+      type: x.type,
+      title: x.title,
+      subject: x.subject,
+      signedAt: x.signedAt,
+      employee: x.employee ?? undefined,
+      quoteId: x.quoteId ?? undefined,
+      file: x.fileData ? { name: x.fileName ?? '', mediaType: x.fileType ?? '', data: x.fileData } : undefined,
+    })),
     tasks: tk.map((x) => ({ id: x.id, clientId: x.projectId, title: x.title, status: x.status as 'todo' | 'bezig' | 'klaar', assigneeId: x.assigneeId, deadline: x.deadline })),
     tickets: tc.map((x) => ({
       id: x.id,
@@ -188,7 +203,34 @@ export async function applyChanges(tenant: string, c: Changes) {
 
   if (c.clients) {
     if (c.clients.delete.length) stmts.push(db.delete(projects).where(and(eq(projects.orgId, tenant), inArray(projects.id, c.clients.delete))));
-    if (c.clients.upsert.length) stmts.push(upsert(projects, c.clients.upsert.map((x) => ({ ...org, id: x.id, spaceId: x.spaceId, name: x.name }))));
+    if (c.clients.upsert.length) stmts.push(upsert(projects, c.clients.upsert.map((x) => ({ ...org, id: x.id, spaceId: x.spaceId, name: x.name, customerId: x.customerId ?? null }))));
+  }
+
+  if (c.customers) {
+    if (c.customers.delete.length) {
+      stmts.push(db.delete(customers).where(and(eq(customers.orgId, tenant), inArray(customers.id, c.customers.delete))));
+      stmts.push(db.delete(agreements).where(and(eq(agreements.orgId, tenant), inArray(agreements.customerId, c.customers.delete))));
+    }
+    if (c.customers.upsert.length) stmts.push(upsert(customers, c.customers.upsert.map((x) => ({ ...org, ...x })), ['createdAt']));
+  }
+
+  if (c.agreements) {
+    if (c.agreements.delete.length) stmts.push(db.delete(agreements).where(and(eq(agreements.orgId, tenant), inArray(agreements.id, c.agreements.delete))));
+    if (c.agreements.upsert.length)
+      stmts.push(
+        upsert(
+          agreements,
+          c.agreements.upsert.map(({ file, ...x }) => ({
+            ...org,
+            ...x,
+            employee: x.employee ?? null,
+            quoteId: x.quoteId ?? null,
+            fileName: file?.name ?? null,
+            fileType: file?.mediaType ?? null,
+            fileData: file?.data ?? null,
+          })),
+        ),
+      );
   }
 
   if (c.tasks) {
@@ -338,6 +380,8 @@ export async function wipeWorkspace(tenant: string) {
     db.delete(spaces).where(eq(spaces.orgId, tenant)),
     db.delete(templates).where(eq(templates.orgId, tenant)),
     db.delete(documents).where(eq(documents.orgId, tenant)),
+    db.delete(customers).where(eq(customers.orgId, tenant)),
+    db.delete(agreements).where(eq(agreements.orgId, tenant)),
     db.delete(members).where(eq(members.orgId, tenant)),
     db.delete(workspaces).where(eq(workspaces.id, tenant)),
   ]);

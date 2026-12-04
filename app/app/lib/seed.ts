@@ -180,6 +180,8 @@ export function createWorkspace(name: string, email: string, orgName: string): W
     ],
     templates: [...DEFAULT_TEMPLATES, ...DEFAULT_CONTRACTS],
     docs: [],
+    customers: [],
+    agreements: [],
     log: [],
   };
 }

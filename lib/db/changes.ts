@@ -1,4 +1,4 @@
-import type { Client, Doc, LogEntry, Member, Space, Task, Template, Ticket } from '@/app/app/lib/types';
+import type { Agreement, Client, Customer, Doc, LogEntry, Member, Space, Task, Template, Ticket } from '@/app/app/lib/types';
 
 /** Wijzigingen die de app naar de server stuurt (alleen wat veranderd is). */
 export interface Collection<T> {
@@ -11,6 +11,8 @@ export interface Changes {
   members?: Collection<Member>;
   spaces?: Collection<Space>;
   clients?: Collection<Client>;
+  customers?: Collection<Customer>;
+  agreements?: Collection<Agreement>;
   tasks?: Collection<Task>;
   tickets?: Collection<Ticket>;
   templates?: Collection<Template>;
