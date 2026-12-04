@@ -10,8 +10,10 @@ import type { ChecklistItem, Quote, QuoteSignature, Rating, Ticket } from '@/app
 
 async function context(row: typeof tickets.$inferSelect) {
   const [p] = await db.select().from(projects).where(and(eq(projects.orgId, row.orgId), eq(projects.id, row.projectId)));
-  const [c] = p?.customerId ? await db.select().from(customers).where(and(eq(customers.orgId, row.orgId), eq(customers.id, p.customerId))) : [];
-  const [s] = p ? await db.select().from(spaces).where(and(eq(spaces.orgId, row.orgId), eq(spaces.id, p.spaceId))) : [];
+  const customerId = (row.extra as Partial<Ticket> | null)?.customerId ?? p?.customerId;
+  const [c] = customerId ? await db.select().from(customers).where(and(eq(customers.orgId, row.orgId), eq(customers.id, customerId))) : [];
+  const spaceId = p?.spaceId ?? c?.spaceId;
+  const [s] = spaceId ? await db.select().from(spaces).where(and(eq(spaces.orgId, row.orgId), eq(spaces.id, spaceId))) : [];
   return { org: s?.name ?? 'taskovsky', lang: c?.language ?? 'pl', customer: c?.contact || c?.name || '' };
 }
 
@@ -81,6 +83,7 @@ export async function saveRating(token: string, r: Omit<Rating, 'at'>) {
       deadline: new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10),
       ticketId: row.id,
       note: rating.comment ?? null,
+      customerId: extra.customerId ?? null,
     });
   }
   await db.insert(activity).values({ orgId: row.orgId, id: uid(), userId: '', text: `Beoordeling ontvangen (${score}★): ${row.subject}` });

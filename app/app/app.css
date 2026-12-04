@@ -774,3 +774,58 @@
 .tk-error-text { color: var(--error); font-size: 12px; font-weight: 600; }
 .tk-recognize select { margin-left: 8px; width: auto; }
 @media (max-width: 960px) { .tk-builder { grid-template-columns: 1fr; } .tk-field-panel { position: static; } }
+
+/* menu: sub-items onder Klanten, scheiding voor het kantoor-blok */
+.tk-nav a.sub { margin-left: 22px; padding-top: 7px; padding-bottom: 7px; font-size: 13.5px; }
+.tk-nav a.sub svg { width: 16px; height: 16px; }
+.tk-nav a.first-bottom { margin-top: 14px; position: relative; }
+.tk-nav a.first-bottom::before { content: ''; position: absolute; top: -8px; left: 12px; right: 12px; height: 1px; background: var(--line); }
+.tk-nav-instellingen svg { color: var(--fn-docs); }
+.tk-app.collapsed .tk-nav a.sub { margin-left: 0; }
+
+/* zoekbalk */
+.tk-top-row { gap: 16px; }
+.tk-search-box { position: relative; display: flex; align-items: center; gap: 8px; flex: 1; max-width: 520px; height: 40px; padding: 0 12px; border: 1px solid var(--input-border); border-radius: var(--r-btn); background: var(--surface); color: var(--muted); }
+.tk-search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.15); }
+.tk-app .tk-search-box input { flex: 1; height: 100%; padding: 0; border: 0; background: none; box-shadow: none; }
+.tk-search-box kbd { padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px; font: 11px var(--font-ui); color: var(--muted); }
+.tk-search-results { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 40; max-height: 70vh; overflow: auto; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16); }
+.tk-search-results p { padding: 8px; }
+.tk-search-group { margin-top: 4px; padding: 6px 8px 2px !important; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.tk-search-results button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--r-btn); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.tk-search-results button.active { background: var(--purple-soft); }
+.tk-search-results small { color: var(--muted); font-size: 12px; }
+
+/* ticketregels met klant, labels en termijn */
+.tk-trow .tk-trow-customer, .tk-trow-customer { display: block; font-size: 12px; font-weight: 700; color: var(--accent); }
+.tk-trow.urgent { box-shadow: inset 3px 0 0 var(--error); padding-left: 10px; }
+.tk-trow-tags { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; flex-shrink: 0; }
+.tk-tag { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.tk-tag.new { background: var(--blue-bg); color: var(--blue); }
+.tk-tag.urgent { background: var(--red-bg); color: var(--red-ink); }
+.tk-due { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.tk-due.soon { color: var(--warning); font-weight: 700; }
+.tk-due.late { color: var(--error); font-weight: 700; }
+.tk-count { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--chip); font-size: 12px; color: var(--muted); vertical-align: middle; }
+.tk-unlinked { border-left: 4px solid var(--warning); }
+
+/* dashboard */
+.tk-greet { margin-bottom: 18px !important; }
+.tk-dash-top { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.tk-stat.new strong { color: var(--blue); }
+.tk-dash-block.new { border-left: 4px solid var(--info); }
+.tk-dash-block.urgent { border-left: 4px solid var(--error); }
+
+/* klantscherm: werk per project */
+.tk-project-block h2 a { color: var(--ink); text-decoration: none; }
+.tk-project-block h2 a:hover { color: var(--accent); }
+.tk-task-lines { margin-top: 6px; }
+.tk-handover-customer { padding: 12px 14px; border-radius: var(--r-card); background: var(--bg); }
+.tk-handover-customer.missing { border: 1px solid var(--warning); background: var(--amber-bg); }
+.tk-handover-customer strong { display: block; margin-bottom: 8px; color: var(--amber); }
+.tk-handover-customer label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+@media (max-width: 860px) {
+  .tk-dash-top { grid-template-columns: 1fr 1fr; }
+  .tk-search-box kbd { display: none; }
+  .tk-trow-tags { justify-content: flex-start; }
+}

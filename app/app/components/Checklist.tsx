@@ -17,9 +17,9 @@ const INTRO: Record<string, string> = {
 
 /** Documenten opvragen met een checklist; de klant uploadt via een link (punt 2). */
 export default function Checklist({ ticket }: { ticket: Ticket }) {
-  const { update, uid, customerOf } = useWorkspace();
+  const { update, uid, customerFor } = useWorkspace();
   const toast = useToast();
-  const customer = customerOf(ticket.clientId);
+  const customer = customerFor(ticket);
   const [editing, setEditing] = useState(false);
   const [label, setLabel] = useState('');
   const items = ticket.checklist ?? [];

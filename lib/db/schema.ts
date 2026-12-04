@@ -162,6 +162,7 @@ export const tasks = pgTable(
     deadline: text('deadline').notNull().default(''),
     ticketId: text('ticket_id'),
     note: text('note'),
+    customerId: text('customer_id'),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('tasks_org_idx').on(t.orgId), index('tasks_project_idx').on(t.projectId)],
 );
@@ -233,6 +234,7 @@ export const documents = pgTable(
     orgId: orgId(),
     spaceId: text('space_id'),
     projectId: text('project_id'),
+    customerId: text('customer_id'),
     ticketId: text('ticket_id'),
     kind: text('kind').notNull().default('contract'), // brief | contract
     templateId: text('template_id').notNull(),

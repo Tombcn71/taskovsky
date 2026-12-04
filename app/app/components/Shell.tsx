@@ -14,19 +14,20 @@ import AppLangSwitch from './AppLangSwitch';
 import SpaceTabs from './SpaceTabs';
 import { useBilling } from './billing';
 import TimerPill from './TimerPill';
+import GlobalSearch from './GlobalSearch';
 
-const NAV = [
+/** Menu: werk (klanten met projecten, tickets en taken eronder), papier, en onderaan het kantoor. */
+const NAV: { href: string; label: string; icon: string; sub?: boolean; bottom?: boolean; also?: string[] }[] = [
   { href: '/app', label: 'Dashboard', icon: 'M3 10l9-7 9 7v10a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1V10z' },
-  { href: '/app/spaces', label: 'Spaces', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
   { href: '/app/klanten', label: 'Klanten', icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1' },
-  { href: '/app/projecten', label: 'Projecten', icon: 'M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1' },
-  { href: '/app/taken', label: 'Taken', icon: 'M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9' },
-  { href: '/app/tickets', label: 'Tickets', icon: 'M3 8a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 000-4V8z' },
-  { href: '/app/documenten', label: 'Documenten', icon: SPARKLES },
+  { href: '/app/projecten', label: 'Projecten', icon: 'M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1', sub: true },
+  { href: '/app/tickets', label: 'Tickets', icon: 'M3 8a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 000-4V8z', sub: true },
+  { href: '/app/taken', label: 'Taken', icon: 'M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9', sub: true },
+  { href: '/app/documenten', label: 'Documenten', icon: SPARKLES, also: ['/app/sjabloon'] },
   { href: '/app/offertes', label: 'Offertes', icon: 'M9 12h6M9 16h6M9 8h2M5 3h10l4 4v14H5z' },
-  { href: '/app/tijd', label: 'Tijd', icon: 'M12 7v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18z' },
-  { href: '/app/team', label: 'Team', icon: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8M22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8' },
-  { href: '/app/abonnement', label: 'Abonnement', icon: 'M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7zM3 10h18M7 15h4' },
+  { href: '/app/tijd', label: 'Tijd', icon: 'M12 7v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18z', bottom: true },
+  { href: '/app/team', label: 'Team', icon: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8M22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8', bottom: true },
+  { href: '/app/instellingen', label: 'Instellingen', icon: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z', bottom: true, also: ['/app/spaces', '/app/abonnement'] },
 ];
 
 export default function Shell({ children }: { children: ReactNode }) {
@@ -58,8 +59,9 @@ export default function Shell({ children }: { children: ReactNode }) {
 
   const me = ws.members.find((m) => m.id === ws.currentUserId);
   const spaceProjects = new Set(ws.clients.filter((c) => c.spaceId === ws.currentSpaceId).map((c) => c.id));
-  const openTickets = ws.tickets.filter((t) => spaceProjects.has(t.clientId) && t.status !== 'afgehandeld').length;
-  const isActive = (href: string) => (href === '/app' ? pathname === '/app' : pathname.startsWith(href));
+  const isActive = (n: (typeof NAV)[number]) => (n.href === '/app' ? pathname === '/app' : [n.href, ...(n.also ?? [])].some((h) => pathname.startsWith(h)));
+  const spaceName = ws.spaces.find((x) => x.id === ws.currentSpaceId)?.name ?? ws.spaces[0]?.name ?? ws.orgName;
+  const newTickets = ws.tickets.filter((x) => !x.seenAt && x.status !== 'afgehandeld' && (!x.customerId || ws.customers?.some((c) => c.id === x.customerId && c.spaceId === ws.currentSpaceId) || spaceProjects.has(x.clientId))).length;
 
   return (
     <div className={collapsed ? 'tk-app collapsed' : 'tk-app'}>
@@ -75,13 +77,18 @@ export default function Shell({ children }: { children: ReactNode }) {
             <Icon d="M4 6h16M4 12h16M4 18h16" size={22} />
           </button>
         </div>
-        <p className="tk-org">{ws.orgName}</p>
+        <p className="tk-org">{spaceName}</p>
         <nav className="tk-nav" onClick={() => setMenuOpen(false)}>
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className={`tk-nav-${n.href.split('/')[2] ?? 'home'}${isActive(n.href) ? ' active' : ''}`} title={t(n.label)}>
+            <Link
+              key={n.href}
+              href={n.href}
+              className={`tk-nav-${n.href.split('/')[2] ?? 'home'}${isActive(n) ? ' active' : ''}${n.sub ? ' sub' : ''}${n.bottom && !NAV[NAV.indexOf(n) - 1]?.bottom ? ' first-bottom' : ''}`}
+              title={t(n.label)}
+            >
               <Icon d={n.icon} size={18} />
               <span>{t(n.label)}</span>
-              {n.href === '/app/tickets' && openTickets > 0 && <b>{openTickets}</b>}
+              {n.href === '/app/tickets' && newTickets > 0 && <b title={t('Nieuw')}>{newTickets}</b>}
             </Link>
           ))}
         </nav>
@@ -107,7 +114,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       </aside>
       <main className={isTicket ? 'tk-main wide' : 'tk-main'}>
         <div className="tk-top-row">
-          {pathname === '/app' ? <h1 className="tk-greet">{t('Goedemorgen, {name}', { name: me?.name.split(' ')[0] ?? '' })}</h1> : <span />}
+          <GlobalSearch />
           <div className="tk-topbar">
             <TimerPill />
             <AppLangSwitch />
@@ -115,7 +122,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             {CLERK_ON && <AuthUserButton />}
           </div>
         </div>
-        {!pathname.startsWith('/app/spaces') && !pathname.startsWith('/app/team') && (
+        {ws.spaces.length > 1 && !pathname.startsWith('/app/spaces') && !pathname.startsWith('/app/team') && !pathname.startsWith('/app/instellingen') && (
           <div className="tk-header">
             <SpaceTabs overview={pathname === '/app'} />
           </div>

@@ -10,11 +10,12 @@ import { downloadWord } from '../lib/word';
 import { t } from '../lib/i18n';
 import { MAX_UPLOAD, readFile } from './forms';
 import { useConfirm, useToast } from './feedback';
+import CustomerPicker from './CustomerPicker';
 import { Done, Dots } from './ui';
 
 /** Document maken uit een sjabloon met velden (punt 10). */
 export default function FieldDocEditor({ docId, projectId, ticketId: newTicketId }: { docId?: string; projectId?: string; ticketId?: string }) {
-  const { ws, space, me, update, uid, customerOf, memberName } = useWorkspace();
+  const { ws, space, me, update, uid, customerFor, memberName } = useWorkspace();
   const router = useRouter();
   const toast = useToast();
   const confirm = useConfirm();
@@ -25,9 +26,10 @@ export default function FieldDocEditor({ docId, projectId, ticketId: newTicketId
 
   const [templateId, setTemplateId] = useState(existing?.templateId ?? templates[0]?.id ?? '');
   const [clientId, setClientId] = useState(existing?.clientId ?? projectId ?? ticket?.clientId ?? '');
+  const [customerId, setCustomerId] = useState(existing?.customerId ?? ticket?.customerId ?? ws.clients.find((p) => p.id === (projectId ?? ticket?.clientId))?.customerId ?? '');
   const tpl = ws.templates.find((x) => x.id === templateId);
   const fields = tpl?.fields ?? [];
-  const customer = customerOf(clientId || undefined);
+  const customer = customerFor({ customerId: customerId || undefined, clientId: clientId || undefined });
 
   // bronnen voor velden uit een bijlage: bijlage en checklist van het ticket, of zelf uploaden
   const sources: Attachment[] = [...(ticket?.attachment ? [ticket.attachment] : []), ...(ticket?.checklist ?? []).flatMap((c) => (c.file ? [c.file] : []))];
@@ -92,7 +94,7 @@ export default function FieldDocEditor({ docId, projectId, ticketId: newTicketId
     if (!tpl || !space) return;
     if (approve && !ready) return toast(t('Herstel eerst de gemarkeerde velden.'), 'error');
     // alle waarden vastleggen (ook die van de klantkaart en de AI), zodat het concept compleet blijft
-    const base = { templateId, clientId: clientId || undefined, ticketId, fields: values, finds, attachment: source, content: text, templateVersion: tpl.version };
+    const base = { templateId, clientId: clientId || undefined, customerId: customer?.id, ticketId, fields: values, finds, attachment: source, content: text, templateVersion: tpl.version };
     if (existing) {
       update((w) => ({ ...w, docs: w.docs.map((d) => (d.id === existing.id ? { ...d, ...base, ...(approve ? { status: 'goedgekeurd', approvedBy: me.id } : {}) } : d)) }), approve ? `Document goedgekeurd: ${tpl.name}` : undefined);
       if (!approve) toast(t('Concept opgeslagen'));
@@ -131,17 +133,9 @@ export default function FieldDocEditor({ docId, projectId, ticketId: newTicketId
               ))}
             </select>
           </label>
-          <label>
-            {t('Project (optioneel)')}
-            <select value={clientId} onChange={(e) => setClientId(e.target.value)} disabled={approved}>
-              <option value="">{t('— Geen project —')}</option>
-              {ws.clients.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="tk-span-2">
+            <CustomerPicker customerId={customerId} clientId={clientId} onChange={(v) => { setCustomerId(v.customerId ?? ''); setClientId(v.clientId); }} required={false} />
+          </div>
         </div>
         <div className="tk-actions">
           {!approved && (
@@ -168,7 +162,7 @@ export default function FieldDocEditor({ docId, projectId, ticketId: newTicketId
       <div className="tk-compare">
         <section className="tk-card tk-pane">
           <h2>{t('Velden')}</h2>
-          {customer ? <p className="tk-muted tk-card-sub">{t('Klantkaart: {name}', { name: customer.name })}</p> : <p className="tk-muted tk-card-sub">{t('Kies een project met een klant om velden van de klantkaart te vullen.')}</p>}
+          {customer ? <p className="tk-muted tk-card-sub">{t('Klantkaart: {name}', { name: customer.name })}</p> : <p className="tk-muted tk-card-sub">{t('Kies een klant om velden van de klantkaart te vullen.')}</p>}
 
           {fields.some((f) => f.source === 'bijlage') && !approved && (
             <div className="tk-recognize empty">

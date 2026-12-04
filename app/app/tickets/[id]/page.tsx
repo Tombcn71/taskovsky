@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useWorkspace } from '../../lib/store';
 import type { Ticket, TicketStatus } from '../../lib/types';
 import TicketDocs from '../../components/TicketDocs';
 import TimeTracker from '../../components/TimeTracker';
 import CloseTicket from '../../components/CloseTicket';
 import Checklist from '../../components/Checklist';
+import CustomerPicker from '../../components/CustomerPicker';
 import { useToast } from '../../components/feedback';
 import { Empty, PageHead, formatDate, ticketLabel } from '../../components/ui';
 import { closeBlock } from '../../lib/time';
@@ -17,15 +18,19 @@ import { t } from '../../lib/i18n';
 
 export default function TicketDetail() {
   const { id } = useParams<{ id: string }>();
-  const { ws, update, memberName, customerOf } = useWorkspace();
+  const { ws, update, memberName, customerFor } = useWorkspace();
   const toast = useToast();
   const [closing, setClosing] = useState(false);
   const [doneText, setDoneText] = useState('');
   const [reply, setReply] = useState('');
   const ticket = ws.tickets.find((x) => x.id === id);
+  // geopend = niet meer nieuw
+  useEffect(() => {
+    if (ticket && !ticket.seenAt) update((w) => ({ ...w, tickets: w.tickets.map((x) => (x.id === ticket.id ? { ...x, seenAt: new Date().toISOString() } : x)) }));
+  }, [ticket, update]);
   if (!ticket) return <Empty>{t('Ticket niet gevonden.')}</Empty>;
   const project = ws.clients.find((c) => c.id === ticket.clientId);
-  const customer = customerOf(ticket.clientId);
+  const customer = customerFor(ticket);
   const parent = ticket.parentId ? ws.tickets.find((x) => x.id === ticket.parentId) : undefined;
   const followUps = ws.tickets.filter((x) => x.parentId === ticket.id);
   const closed = ticket.status === 'afgehandeld';
@@ -91,6 +96,14 @@ export default function TicketDetail() {
 
       {/* overdracht: in één oogopslag wat er is gedaan, waar we op wachten en wat de volgende stap is (punt 2) */}
       <section className="tk-card tk-handover">
+        <div className={customer ? 'tk-handover-customer' : 'tk-handover-customer missing'}>
+          {!customer && <strong>{t('Dit ticket is nog niet aan een klant gekoppeld.')}</strong>}
+          <CustomerPicker
+            customerId={ticket.customerId ?? customer?.id}
+            clientId={ticket.clientId}
+            onChange={(v) => patch({ customerId: v.customerId, clientId: v.clientId }, v.customerId ? `Ticket gekoppeld aan klant` : undefined)}
+          />
+        </div>
         <div className="tk-handover-meta">
           <label>
             {t('Verantwoordelijke')}
@@ -104,6 +117,18 @@ export default function TicketDetail() {
                   </option>
                 ))}
             </select>
+          </label>
+          <label>
+            {t('Prioriteit')}
+            <select value={ticket.priority ?? 'normaal'} onChange={(e) => patch({ priority: e.target.value as Ticket['priority'] })}>
+              <option value="hoog">{t('Hoog')}</option>
+              <option value="normaal">{t('Normaal')}</option>
+              <option value="laag">{t('Laag')}</option>
+            </select>
+          </label>
+          <label>
+            {t('Termijn')}
+            <input type="date" value={ticket.dueDate ?? ''} onChange={(e) => patch({ dueDate: e.target.value || undefined })} />
           </label>
           <label>
             {t('Soort ticket')}

@@ -5,6 +5,7 @@ import { useWorkspace } from '../lib/store';
 import type { Attachment, Client, Task, Ticket } from '../lib/types';
 import { t as tr } from '../lib/i18n';
 import { useConfirm, useToast } from './feedback';
+import CustomerPicker from './CustomerPicker';
 
 export function ClientForm({ initial, customerId, onDone }: { initial?: Client; customerId?: string; onDone: (id: string) => void }) {
   const { ws, update, uid, space } = useWorkspace();
@@ -32,9 +33,9 @@ export function ClientForm({ initial, customerId, onDone }: { initial?: Client; 
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder={tr('Bijv. Jaarrekening 2026')} required />
       </label>
       <label>
-        {tr('Klant (optioneel)')}
-        <select value={customer} onChange={(e) => setCustomer(e.target.value)}>
-          <option value="">{tr('— Intern project, geen klant —')}</option>
+        {tr('Klant')}
+        <select value={customer} onChange={(e) => setCustomer(e.target.value)} required={!initial || Boolean(initial.customerId)}>
+          <option value="">{tr('— Kies een klant —')}</option>
           {(ws.customers ?? []).map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -47,11 +48,19 @@ export function ClientForm({ initial, customerId, onDone }: { initial?: Client; 
   );
 }
 
-export function TaskForm({ initial, clientId, onDone }: { initial?: Task; clientId?: string; onDone: () => void }) {
+export function TaskForm({ initial, clientId, customerId, ticketId, onDone }: { initial?: Task; clientId?: string; customerId?: string; ticketId?: string; onDone: () => void }) {
   const { ws, me, update, uid } = useWorkspace();
   const confirm = useConfirm();
   const [t, setT] = useState<Omit<Task, 'id'>>(
-    initial ?? { clientId: clientId ?? ws.clients[0]?.id ?? '', title: '', status: 'todo', assigneeId: me.id, deadline: '' },
+    initial ?? {
+      clientId: clientId ?? '',
+      customerId: customerId ?? ws.clients.find((p) => p.id === clientId)?.customerId,
+      ticketId,
+      title: '',
+      status: 'todo',
+      assigneeId: me.id,
+      deadline: '',
+    },
   );
   const set = (k: keyof Omit<Task, 'id'>) => (e: { target: { value: string } }) => setT({ ...t, [k]: e.target.value });
 
@@ -78,17 +87,8 @@ export function TaskForm({ initial, clientId, onDone }: { initial?: Task; client
         {tr('Taak')}
         <input value={t.title} onChange={set('title')} placeholder={tr('Btw-aangifte Q1')} required />
       </label>
+      <CustomerPicker customerId={t.customerId} clientId={t.clientId} onChange={(v) => setT({ ...t, ...v })} allowInternal />
       <div className="tk-grid-2">
-        <label>
-          {tr('Project')}
-          <select value={t.clientId} onChange={set('clientId')} required>
-            {ws.clients.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
         <label>
           {tr('Toegewezen aan')}
           <select value={t.assigneeId} onChange={set('assigneeId')}>
@@ -137,10 +137,15 @@ export function readFile(file: File): Promise<Attachment> {
 
 export const MAX_UPLOAD = 3 * 1024 * 1024; // base64 + JSON moet onder de 4,5 MB van Vercel blijven
 
-export function TicketForm({ clientId, onDone }: { clientId?: string; onDone: (id: string) => void }) {
+export function TicketForm({ clientId, customerId, onDone }: { clientId?: string; customerId?: string; onDone: (id: string) => void }) {
   const { ws, update, uid } = useWorkspace();
   const toast = useToast();
-  const [t, setT] = useState({ clientId: clientId ?? ws.clients[0]?.id ?? '', subject: '', message: '' });
+  const [t, setT] = useState<{ clientId: string; customerId?: string; subject: string; message: string }>({
+    clientId: clientId ?? '',
+    customerId: customerId ?? ws.clients.find((p) => p.id === clientId)?.customerId,
+    subject: '',
+    message: '',
+  });
   const [file, setFile] = useState<File | null>(null);
 
   async function submit(e: FormEvent) {
@@ -154,16 +159,7 @@ export function TicketForm({ clientId, onDone }: { clientId?: string; onDone: (i
 
   return (
     <form className="tk-form" onSubmit={submit}>
-      <label>
-        {tr('Project')}
-        <select value={t.clientId} onChange={(e) => setT({ ...t, clientId: e.target.value })} required>
-          {ws.clients.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <CustomerPicker customerId={t.customerId} clientId={t.clientId} onChange={(v) => setT({ ...t, ...v })} />
       <label>
         {tr('Onderwerp')}
         <input value={t.subject} onChange={(e) => setT({ ...t, subject: e.target.value })} placeholder={tr('Aanslag ontvangen')} required />

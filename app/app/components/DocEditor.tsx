@@ -11,7 +11,9 @@ import { CONTRACT_FIELDS, contractCalc } from '@/lib/contracts';
 import { eur, plan } from '@/lib/termijnen';
 import { MAX_UPLOAD, readFile } from './forms';
 import { useConfirm, useToast } from './feedback';
+import CustomerPicker from './CustomerPicker';
 import { closeBlock } from '../lib/time';
+import { isoFromNl } from '../lib/urgency';
 import { Done, Dots, formatDate } from './ui';
 
 const selectDefaults = (type: ContractType) =>
@@ -22,7 +24,7 @@ const selectDefaults = (type: ContractType) =>
  * Nieuw: pas na "Genereer" wordt het document opgeslagen.
  */
 export default function DocEditor({ docId, kind: newKind = 'brief', projectId, ticketId: newTicketId }: { docId?: string; kind?: TemplateKind; projectId?: string; ticketId?: string }) {
-  const { ws, space, me, update, uid, memberName, customerOf } = useWorkspace();
+  const { ws, space, me, update, uid, memberName, customerFor } = useWorkspace();
   const router = useRouter();
   const toast = useToast();
   const confirm = useConfirm();
@@ -35,6 +37,7 @@ export default function DocEditor({ docId, kind: newKind = 'brief', projectId, t
 
   const [templateId, setTemplateId] = useState(existing?.templateId ?? templates[0]?.id ?? '');
   const [clientId, setClientId] = useState(existing?.clientId ?? projectId ?? ticket?.clientId ?? '');
+  const [customerId, setCustomerId] = useState(existing?.customerId ?? ticket?.customerId ?? ws.clients.find((p) => p.id === (projectId ?? ticket?.clientId))?.customerId ?? '');
   const tpl = ws.templates.find((x) => x.id === templateId);
   const type: ContractType = tpl?.contractType ?? 'lening';
   const [fields, setFields] = useState<Record<string, string>>(existing?.fields ?? (kind === 'contract' ? selectDefaults(type) : {}));
@@ -59,7 +62,7 @@ export default function DocEditor({ docId, kind: newKind = 'brief', projectId, t
   if (docId && !existing) return <p className="tk-empty">{t('Document niet gevonden.')}</p>;
 
   // aanvrager / partij: de klant van het project (klantkaart), anders de organisatie (space)
-  const customer = customerOf(clientId || undefined);
+  const customer = customerFor({ customerId: customerId || undefined, clientId: clientId || undefined });
   const party = customer ? { ...customer, kind: customer.kind } : space;
   const isRegeling = kind === 'brief' && (tpl?.name ?? '').toLowerCase().includes('regeling');
   const regeling = plan(assessment.bedrag, assessment.termijnen, assessment.eerste_termijn);
@@ -83,6 +86,9 @@ export default function DocEditor({ docId, kind: newKind = 'brief', projectId, t
       if (!res.ok) throw new Error(json.error);
       const merged = { ...assessment, ...json.assessment };
       setAssessment(merged);
+      // termijn uit de brief op het ticket zetten (als die nog leeg is)
+      const due = isoFromNl(merged.uiterste_bezwaardatum) ?? isoFromNl(merged.uiterste_betaaldatum);
+      if (ticket && !ticket.dueDate && due) update((w) => ({ ...w, tickets: w.tickets.map((x) => (x.id === ticket.id ? { ...x, dueDate: due } : x)) }), `Termijn uit de brief: ${due}`);
       setLeft('gegevens');
       return merged;
     } catch (e) {
@@ -118,7 +124,7 @@ export default function DocEditor({ docId, kind: newKind = 'brief', projectId, t
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
-      const base = { templateId, clientId: clientId || undefined, ticketId, fields, assessment: kind === 'brief' ? a : undefined, attachment, extra: extra || undefined, content: json.content, warnings: json.warnings ?? [] };
+      const base = { templateId, clientId: clientId || undefined, customerId: customer?.id, ticketId, fields, assessment: kind === 'brief' ? a : undefined, attachment, extra: extra || undefined, content: json.content, warnings: json.warnings ?? [] };
       if (existing) {
         setDoc({ ...base, status: 'concept', approvedBy: undefined }, `Document opnieuw gegenereerd: ${tpl.name}`);
       } else {
@@ -165,17 +171,9 @@ export default function DocEditor({ docId, kind: newKind = 'brief', projectId, t
               ))}
             </select>
           </label>
-          <label>
-            {t('Project (optioneel)')}
-            <select value={clientId} onChange={(e) => setClientId(e.target.value)}>
-              <option value="">{t('— Geen project —')}</option>
-              {ws.clients.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="tk-span-2">
+            <CustomerPicker customerId={customerId} clientId={clientId} onChange={(v) => { setCustomerId(v.customerId ?? ''); setClientId(v.clientId); }} required={false} />
+          </div>
         </div>
         <div className="tk-actions">
           <button className="tk-btn primary" onClick={generate} disabled={Boolean(busy) || !tpl || !space}>

@@ -92,6 +92,13 @@
       "when": 1796380208674,
       "tag": "0012_polite_doctor_spectrum",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796383842025,
+      "tag": "0013_lethal_ma_gnuci",
+      "breakpoints": true
     }
   ]
 }

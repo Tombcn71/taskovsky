@@ -10,7 +10,9 @@ import { t } from '../../lib/i18n';
 import CustomerForm from '../../components/CustomerForm';
 import AgreementForm from '../../components/AgreementForm';
 import FileLink from '../../components/FileLink';
-import { ClientForm } from '../../components/forms';
+import { ClientForm, TaskForm, TicketForm } from '../../components/forms';
+import TicketRow from '../../components/TicketRow';
+import { byUrgency } from '../../lib/urgency';
 import { useConfirm, useToast } from '../../components/feedback';
 import { token } from '../../lib/tickets';
 import { Done, Empty, Modal, PageHead, StartCard, StatusPill, formatDate } from '../../components/ui';
@@ -20,11 +22,12 @@ type Tab = 'werk' | 'documenten' | 'overeenkomsten' | 'gegevens';
 export default function Klantkaart() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { ws, space, update, isOwner } = useWorkspace();
+  const { ws, space, update, isOwner, customerFor } = useWorkspace();
   const confirm = useConfirm();
   const toast = useToast();
   const [tab, setTab] = useState<Tab>('werk');
-  const [modal, setModal] = useState<'' | 'bewerken' | 'project' | AgreementGroup>('');
+  const [modal, setModal] = useState<'' | 'bewerken' | 'project' | 'ticket' | 'taak' | AgreementGroup>('');
+  const [forProject, setForProject] = useState('');
   const [filter, setFilter] = useState('');
   const [q, setQ] = useState('');
 
@@ -33,9 +36,10 @@ export default function Klantkaart() {
 
   const projects = ws.clients.filter((p) => p.customerId === id);
   const pids = new Set(projects.map((p) => p.id));
-  const tickets = ws.tickets.filter((x) => pids.has(x.clientId));
-  const tasks = ws.tasks.filter((x) => pids.has(x.clientId));
-  const docs = ws.docs.filter((d) => d.clientId && pids.has(d.clientId));
+  // alles van deze klant: rechtstreeks gekoppeld of via een project
+  const tickets = ws.tickets.filter((x) => customerFor(x)?.id === id);
+  const tasks = ws.tasks.filter((x) => customerFor(x)?.id === id);
+  const docs = ws.docs.filter((d) => customerFor(d)?.id === id);
   const agreements = ws.agreements.filter((a) => a.customerId === id);
   // arbeidsovereenkomsten alleen voor wie daar rechten voor heeft (voorlopig: de eigenaar)
   const visible = (g: AgreementGroup) =>
@@ -125,9 +129,6 @@ export default function Klantkaart() {
             <button className="tk-btn" onClick={portal}>
               {t('Klantportaal')}
             </button>
-            <button className="tk-btn primary" onClick={() => setModal('project')}>
-              {t('+ Project')}
-            </button>
           </div>
         }
       />
@@ -146,53 +147,70 @@ export default function Klantkaart() {
         ))}
       </div>
 
-      {tab === 'werk' &&
-        (projects.length === 0 ? (
-          <StartCard
-            title={t('Nog geen projecten voor deze klant')}
-            text={t('Taken en tickets horen bij een project.')}
-            action={
-              <button className="tk-btn primary" onClick={() => setModal('project')}>
-                {t('+ Project')}
-              </button>
-            }
-          />
-        ) : (
-          <>
-            <section className="tk-card">
-              <h2>{t('Projecten')}</h2>
-              <ul className="tk-list">
-                {projects.map((p) => (
-                  <li key={p.id}>
-                    <Link href={`/app/projecten/${p.id}`}>
-                      <strong>{p.name}</strong>
-                      <small>
-                        {t('{n} open taken', { n: tasks.filter((x) => x.clientId === p.id && x.status !== 'klaar').length })} ·{' '}
-                        {t('{n} open tickets', { n: tickets.filter((x) => x.clientId === p.id && x.status !== 'afgehandeld').length })}
-                      </small>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            {tickets.length > 0 && (
-              <section className="tk-card">
-                <h2>{t('Tickets')}</h2>
-                <ul className="tk-list">
-                  {tickets.map((x) => (
-                    <li key={x.id}>
-                      <Link href={`/app/tickets/${x.id}`}>
-                        <strong>{x.subject}</strong>
-                        <small>{formatDate(x.createdAt)}</small>
-                      </Link>
-                      <StatusPill status={x.status} />
-                    </li>
-                  ))}
-                </ul>
+      {tab === 'werk' && (
+        <>
+          <div className="tk-actions tk-docs-head">
+            <button className="tk-btn primary" onClick={() => { setForProject(''); setModal('ticket'); }}>
+              {t('+ Ticket')}
+            </button>
+            <button className="tk-btn" onClick={() => { setForProject(''); setModal('taak'); }}>
+              {t('+ Taak')}
+            </button>
+            <button className="tk-btn" onClick={() => setModal('project')}>
+              {t('+ Project')}
+            </button>
+          </div>
+          {[...projects.map((p) => ({ key: p.id, name: p.name, project: p })), { key: '', name: t('Zonder project'), project: undefined }].map((g) => {
+            const gt = tickets.filter((x) => (g.project ? x.clientId === g.project.id : !x.clientId || !pids.has(x.clientId)));
+            const gk = tasks.filter((x) => (g.project ? x.clientId === g.project.id : !x.clientId || !pids.has(x.clientId)));
+            if (!g.project && gt.length === 0 && gk.length === 0) return null;
+            return (
+              <section key={g.key || 'none'} className="tk-card tk-project-block">
+                <header className="tk-pane-head">
+                  <h2>
+                    {g.project ? <Link href={`/app/projecten/${g.project.id}`}>{g.name}</Link> : g.name}
+                  </h2>
+                  {g.project && (
+                    <div className="tk-actions">
+                      <button className="tk-link" onClick={() => { setForProject(g.project!.id); setModal('ticket'); }}>
+                        {t('+ Ticket')}
+                      </button>
+                      <button className="tk-link" onClick={() => { setForProject(g.project!.id); setModal('taak'); }}>
+                        {t('+ Taak')}
+                      </button>
+                    </div>
+                  )}
+                </header>
+                {gt.length === 0 && gk.length === 0 && <p className="tk-muted">{t('Nog geen tickets of taken.')}</p>}
+                {gt.length > 0 && (
+                  <ul className="tk-list">
+                    {[...gt].sort(byUrgency).map((x) => (
+                      <TicketRow key={x.id} ticket={x} showCustomer={false} />
+                    ))}
+                  </ul>
+                )}
+                {gk.length > 0 && (
+                  <ul className="tk-list tk-task-lines">
+                    {gk.map((x) => (
+                      <li key={x.id}>
+                        <div>
+                          <strong>
+                            {x.status === 'klaar' ? '✓ ' : ''}
+                            {x.title}
+                          </strong>
+                          <small>{t('Taak')} · {x.deadline ? formatDate(x.deadline) : t('geen deadline')}</small>
+                        </div>
+                        <StatusPill status={x.status} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </section>
-            )}
-          </>
-        ))}
+            );
+          })}
+          {projects.length === 0 && tickets.length === 0 && tasks.length === 0 && <StartCard title={t('Nog geen werk voor deze klant')} text={t('Maak een ticket, een taak of een project voor deze klant.')} />}
+        </>
+      )}
 
       {tab === 'documenten' && (ws.quotes ?? []).some((q) => q.customerId === id) && (
         <section className="tk-card">
@@ -307,6 +325,12 @@ export default function Klantkaart() {
 
       <Modal open={modal === 'bewerken'} title={t('Klant bewerken')} onClose={() => setModal('')}>
         <CustomerForm initial={c} onDone={() => setModal('')} />
+      </Modal>
+      <Modal open={modal === 'ticket'} title={t('Nieuw ticket')} onClose={() => setModal('')}>
+        {modal === 'ticket' && <TicketForm customerId={c.id} clientId={forProject || undefined} onDone={(tid) => router.push(`/app/tickets/${tid}`)} />}
+      </Modal>
+      <Modal open={modal === 'taak'} title={t('Nieuwe taak')} onClose={() => setModal('')}>
+        {modal === 'taak' && <TaskForm customerId={c.id} clientId={forProject || undefined} onDone={() => setModal('')} />}
       </Modal>
       <Modal open={modal === 'project'} title={t('Nieuw project')} onClose={() => setModal('')}>
         <ClientForm customerId={c.id} onDone={(pid) => router.push(`/app/projecten/${pid}`)} />

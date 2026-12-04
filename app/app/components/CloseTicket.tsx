@@ -14,9 +14,9 @@ const inDays = (n: number) => dayStr(new Date(Date.now() + n * 86400000));
 
 /** Sluiten: afsluitbericht (in de taal van de klant), eventueel vervolgticket en beoordeling (punt 5 en 6). */
 export default function CloseTicket({ ticket, open, onClose }: { ticket: Ticket; open: boolean; onClose: () => void }) {
-  const { ws, me, update, uid, customerOf } = useWorkspace();
+  const { ws, me, update, uid, customerFor } = useWorkspace();
   const toast = useToast();
-  const customer = customerOf(ticket.clientId);
+  const customer = customerFor(ticket);
   const type = ticketType(ticket.type);
   const messages = ws.templates.filter((x) => x.kind === 'bericht');
   const approvedDocs = ws.docs.filter((d) => d.ticketId === ticket.id && d.status === 'goedgekeurd');

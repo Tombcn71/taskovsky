@@ -147,7 +147,7 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
       quoteId: x.quoteId ?? undefined,
       file: x.fileData ? { name: x.fileName ?? '', mediaType: x.fileType ?? '', data: x.fileData } : undefined,
     })),
-    tasks: tk.map((x) => ({ id: x.id, clientId: x.projectId, title: x.title, status: x.status as 'todo' | 'bezig' | 'klaar', assigneeId: x.assigneeId, deadline: x.deadline, ticketId: x.ticketId ?? undefined, note: x.note ?? undefined })),
+    tasks: tk.map((x) => ({ id: x.id, clientId: x.projectId, title: x.title, status: x.status as 'todo' | 'bezig' | 'klaar', assigneeId: x.assigneeId, deadline: x.deadline, ticketId: x.ticketId ?? undefined, note: x.note ?? undefined, customerId: x.customerId ?? undefined })),
     tickets: tc.map((x) => ({
       id: x.id,
       clientId: x.projectId,
@@ -179,6 +179,7 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
       // oude contracten hebben geen space: die volgt uit het project
       spaceId: x.spaceId ?? p.find((pr) => pr.id === x.projectId)?.spaceId ?? s[0]?.id ?? '',
       clientId: x.projectId ?? undefined,
+      customerId: x.customerId ?? undefined,
       ticketId: x.ticketId ?? undefined,
       kind: x.kind as TemplateKind,
       templateId: x.templateId,
@@ -312,7 +313,7 @@ export async function applyChanges(tenant: string, c: Changes) {
       stmts.push(
         upsert(
           tasks,
-          c.tasks.upsert.map((x) => ({ ...org, id: x.id, projectId: x.clientId, title: x.title, status: x.status, assigneeId: x.assigneeId, deadline: x.deadline, ticketId: x.ticketId ?? null, note: x.note ?? null })),
+          c.tasks.upsert.map((x) => ({ ...org, id: x.id, projectId: x.clientId, title: x.title, status: x.status, assigneeId: x.assigneeId, deadline: x.deadline, ticketId: x.ticketId ?? null, note: x.note ?? null, customerId: x.customerId ?? null })),
         ),
       );
   }
@@ -343,6 +344,10 @@ export async function applyChanges(tenant: string, c: Changes) {
             requestToken: x.requestToken ?? null,
             ratingToken: x.ratingToken ?? null,
             extra: {
+              customerId: x.customerId,
+              priority: x.priority,
+              dueDate: x.dueDate,
+              seenAt: x.seenAt,
               assigneeId: x.assigneeId,
               type: x.type,
               done: x.done,
@@ -404,6 +409,7 @@ export async function applyChanges(tenant: string, c: Changes) {
             id: x.id,
             spaceId: x.spaceId,
             projectId: x.clientId ?? null,
+            customerId: x.customerId ?? null,
             ticketId: x.ticketId ?? null,
             kind: x.kind,
             templateId: x.templateId,

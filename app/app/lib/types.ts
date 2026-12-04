@@ -186,6 +186,8 @@ export interface Task {
   status: TaskStatus;
   assigneeId: string;
   deadline: string;
+  /** Klant (ook zonder project). */
+  customerId?: string;
   /** Interne taak bij een ticket (optioneel). */
   ticketId?: string;
   note?: string;
@@ -233,7 +235,15 @@ export interface Letter {
 
 export interface Ticket {
   id: string;
+  /** Project (optioneel; leeg = nog geen project). */
   clientId: string;
+  /** Klant van het ticket (ook zonder project). */
+  customerId?: string;
+  priority?: 'hoog' | 'normaal' | 'laag';
+  /** Termijn, bijv. bezwaartermijn of uiterste betaaldatum (JJJJ-MM-DD). */
+  dueDate?: string;
+  /** Wanneer het ticket voor het eerst is geopend (leeg = nieuw). */
+  seenAt?: string;
   subject: string;
   message: string;
   status: TicketStatus;
@@ -344,6 +354,8 @@ export interface Doc {
   spaceId: string;
   /** Project (optioneel). */
   clientId?: string;
+  /** Klant (ook zonder project). */
+  customerId?: string;
   /** Ticket waarvoor het document is gemaakt (optioneel). */
   ticketId?: string;
   kind: TemplateKind;

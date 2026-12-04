@@ -11,7 +11,7 @@ import { t as tr } from '../lib/i18n';
 const COLUMNS: TaskStatus[] = ['todo', 'bezig', 'klaar'];
 
 export default function TaskBoard({ tasks, showClient = true }: { tasks: Task[]; showClient?: boolean }) {
-  const { update, memberName, clientName } = useWorkspace();
+  const { update, memberName, clientName, customerFor } = useWorkspace();
   const [editing, setEditing] = useState<Task | null>(null);
   const [over, setOver] = useState<TaskStatus | null>(null);
 
@@ -54,7 +54,12 @@ export default function TaskBoard({ tasks, showClient = true }: { tasks: Task[];
                   onClick={() => setEditing(t)}
                 >
                   <strong>{t.title}</strong>
-                  {showClient && <small>{clientName(t.clientId)}</small>}
+                  {showClient && (
+                    <small>
+                      {customerFor(t)?.name ?? tr('Intern')}
+                      {t.clientId ? ` · ${clientName(t.clientId)}` : ''}
+                    </small>
+                  )}
                   <div className="tk-task-meta">
                     <span className={t.status !== 'klaar' && isOverdue(t.deadline) ? 'tk-late' : ''}>{formatDate(t.deadline)}</span>
                     <span className="tk-avatar sm" title={memberName(t.assigneeId)}>

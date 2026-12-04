@@ -202,20 +202,27 @@ export function useWorkspace() {
   // Projecten, taken en tickets van de gekozen space; team en sjablonen gelden voor alle spaces.
   const clients = all.clients.filter((c) => c.spaceId === space?.id);
   const ids = new Set(clients.map((c) => c.id));
+  const customers = (all.customers ?? []).filter((c) => c.spaceId === space?.id);
+  const cids = new Set(customers.map((c) => c.id));
+  // hoort bij deze space via het project of via de klant (een ticket uit de mail heeft nog geen project)
+  const inSpace = (x: { clientId?: string; customerId?: string }) => (x.clientId ? ids.has(x.clientId) : false) || (x.customerId ? cids.has(x.customerId) : false);
   const ws = {
     ...all,
     spaces,
     clients,
-    tasks: all.tasks.filter((t) => ids.has(t.clientId)),
-    tickets: all.tickets.filter((t) => ids.has(t.clientId)),
-    docs: (all.docs ?? []).filter((d) => d.spaceId === space?.id || (d.clientId && ids.has(d.clientId))),
-    customers: (all.customers ?? []).filter((c) => c.spaceId === space?.id),
-    agreements: (all.agreements ?? []).filter((a) => (all.customers ?? []).some((c) => c.id === a.customerId && c.spaceId === space?.id)),
+    customers,
+    tasks: all.tasks.filter(inSpace),
+    tickets: all.tickets.filter((t) => inSpace(t) || (!t.clientId && !t.customerId)),
+    docs: (all.docs ?? []).filter((d) => d.spaceId === space?.id || inSpace(d)),
+    agreements: (all.agreements ?? []).filter((a) => cids.has(a.customerId)),
   };
   const memberName = (id: string) => all.members.find((m) => m.id === id)?.name ?? '—';
   const clientName = (id: string) => all.clients.find((c) => c.id === id)?.name ?? '—';
   const customerName = (id?: string) => (all.customers ?? []).find((c) => c.id === id)?.name ?? '';
   /** Klant van een project (via project → klant). */
   const customerOf = (projectId?: string) => (all.customers ?? []).find((c) => c.id === all.clients.find((p) => p.id === projectId)?.customerId);
-  return { ws, space, me, isOwner, update, memberName, clientName, customerName, customerOf, uid };
+  /** Klant van een ticket, taak of document: rechtstreeks, anders via het project. */
+  const customerFor = (x?: { customerId?: string; clientId?: string }) =>
+    x ? (all.customers ?? []).find((c) => c.id === x.customerId) ?? customerOf(x.clientId) : undefined;
+  return { ws, space, me, isOwner, update, memberName, clientName, customerName, customerOf, customerFor, uid };
 }
