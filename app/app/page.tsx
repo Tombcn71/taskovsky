@@ -5,7 +5,7 @@ import { useWorkspace } from './lib/store';
 import { t } from './lib/i18n';
 import { byUrgency, isNew, isUrgent } from './lib/urgency';
 import TicketRow from './components/TicketRow';
-import { Empty, StartCard, formatDate, isOverdue } from './components/ui';
+import { StartCard, formatDate, isOverdue } from './components/ui';
 
 /** Dashboard: in één oogopslag wat nieuw is, wat urgent is, jouw werk en met welke klanten we bezig zijn. */
 export default function Dashboard() {
@@ -37,35 +37,65 @@ export default function Dashboard() {
     <>
       <h1 className="tk-greet">{t('Goedemorgen, {name}', { name: me.name.split(' ')[0] })}</h1>
 
-      <section className="tk-card tk-dash-block new">
-        <h2>
-          {t('Nieuw binnengekomen')} {fresh.length > 0 && <span className="tk-count">{fresh.length}</span>}
-        </h2>
-        {fresh.length === 0 ? (
-          <p className="tk-muted">{t('Geen nieuwe tickets. Nieuwe mails van klanten verschijnen hier.')}</p>
-        ) : (
-          <ul className="tk-list">
-            {fresh.slice(0, 8).map((x) => (
-              <TicketRow key={x.id} ticket={x} showStatus={false} />
-            ))}
-          </ul>
-        )}
-      </section>
+      <div className="tk-dash-cols">
+        <section className="tk-card tk-dash-block new">
+          <h2>
+            {t('Nieuwe tickets')} <span className="tk-count">{fresh.length}</span>
+          </h2>
+          <p className="tk-block-help">{t('Mails van klanten die nog niemand heeft geopend.')}</p>
+          {fresh.length === 0 ? (
+            <p className="tk-block-none">—</p>
+          ) : (
+            <ul className="tk-list">
+              {fresh.slice(0, 8).map((x) => (
+                <TicketRow key={x.id} ticket={x} showStatus={false} />
+              ))}
+            </ul>
+          )}
+        </section>
 
-      <section className="tk-card tk-dash-block urgent">
-        <h2>
-          {t('Urgent')} {urgent.length > 0 && <span className="tk-count">{urgent.length}</span>}
-        </h2>
-        {urgent.length === 0 ? (
-          <p className="tk-muted">{t('Niets urgent. Tickets met hoge prioriteit of een termijn binnen 3 dagen staan hier.')}</p>
-        ) : (
-          <ul className="tk-list">
-            {urgent.slice(0, 8).map((x) => (
-              <TicketRow key={x.id} ticket={x} showStatus={false} />
-            ))}
-          </ul>
-        )}
-      </section>
+        <section className="tk-card tk-dash-block urgent">
+          <h2>
+            {t('Dringend')} <span className="tk-count">{urgent.length}</span>
+          </h2>
+          <p className="tk-block-help">{t('Hoge prioriteit, of een termijn binnen 3 dagen.')}</p>
+          {urgent.length === 0 ? (
+            <p className="tk-block-none">—</p>
+          ) : (
+            <ul className="tk-list">
+              {urgent.slice(0, 8).map((x) => (
+                <TicketRow key={x.id} ticket={x} showStatus={false} />
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="tk-card tk-dash-block">
+          <h2>
+            {t('Mijn werk')} <span className="tk-count">{myTickets.length + myTasks.length}</span>
+          </h2>
+          <p className="tk-block-help">{t('Tickets en taken die aan jou zijn toegewezen.')}</p>
+          {myTickets.length === 0 && myTasks.length === 0 ? (
+            <p className="tk-block-none">—</p>
+          ) : (
+            <ul className="tk-list">
+              {myTickets.slice(0, 6).map((x) => (
+                <TicketRow key={x.id} ticket={x} showStatus={false} />
+              ))}
+              {myTasks.slice(0, 6).map((x) => (
+                <li key={x.id}>
+                  <div>
+                    <span className="tk-trow-customer">{customerFor(x)?.name ?? t('Intern')}</span>
+                    <strong>{x.title}</strong>
+                    {x.clientId && <small>{clientName(x.clientId)}</small>}
+                  </div>
+                  <span className={isOverdue(x.deadline) ? 'tk-late' : 'tk-muted'}>{x.deadline ? formatDate(x.deadline) : '—'}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
 
       {(checks.length > 0 || ready.length > 0 || attention.length > 0) && (
         <section className="tk-card tk-alerts">
@@ -108,28 +138,6 @@ export default function Dashboard() {
         </section>
       )}
 
-      <section className="tk-card">
-        <h2>{t('Mijn werk')}</h2>
-        {myTickets.length === 0 && myTasks.length === 0 ? (
-          <p className="tk-muted">{t('Geen open werk. Tickets en taken die aan jou zijn toegewezen staan hier.')}</p>
-        ) : (
-          <ul className="tk-list">
-            {myTickets.slice(0, 6).map((x) => (
-              <TicketRow key={x.id} ticket={x} showStatus={false} />
-            ))}
-            {myTasks.slice(0, 6).map((x) => (
-              <li key={x.id}>
-                <div>
-                  <span className="tk-trow-customer">{customerFor(x)?.name ?? t('Intern')}</span>
-                  <strong>{x.title}</strong>
-                  {x.clientId && <small>{clientName(x.clientId)}</small>}
-                </div>
-                <span className={isOverdue(x.deadline) ? 'tk-late' : 'tk-muted'}>{x.deadline ? formatDate(x.deadline) : '—'}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
     </>
   );
 }
