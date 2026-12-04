@@ -9,8 +9,8 @@ import type { PgTable } from 'drizzle-orm/pg-core';
 import { db, activity, agreements, timeEntries, customers, documents, letters, members, projects, spaceMembers, spaces, tasks, templates, tickets, workspaces } from './index';
 import type { Changes } from './changes';
 import { PLANS, TRIAL_DAYS } from '../plans';
-import { DEFAULT_CONTRACTS, createWorkspace, newSpace, uid } from '@/app/app/lib/seed';
-import type { Assessment, ContractType, CustomerLang, ReminderSettings, ScheduleException, WeekSchedule, Letter, TemplateKind, Workspace } from '@/app/app/lib/types';
+import { DEFAULT_CONTRACTS, DEFAULT_MESSAGES, createWorkspace, newSpace, uid } from '@/app/app/lib/seed';
+import type { Assessment, ContractType, CustomerLang, Ticket, ReminderSettings, ScheduleException, WeekSchedule, Letter, TemplateKind, Workspace } from '@/app/app/lib/types';
 
 type Stmt = BatchItem<'pg'>;
 
@@ -52,9 +52,10 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
     db.select().from(timeEntries).where(eq(timeEntries.orgId, tenant)),
   ]);
 
-  // bestaande kantoren krijgen één keer de standaardcontracten erbij
-  if (!tp.some((x) => x.kind === 'contract')) {
-    const rows = DEFAULT_CONTRACTS.map((x) => ({ orgId: tenant, id: x.id, name: x.name, instructions: x.instructions, kind: 'contract', contractType: x.contractType ?? null }));
+  // bestaande kantoren krijgen één keer de standaardcontracten en -berichten erbij
+  for (const [kind, defaults] of [['contract', DEFAULT_CONTRACTS], ['bericht', DEFAULT_MESSAGES]] as const) {
+    if (tp.some((x) => x.kind === kind)) continue;
+    const rows = defaults.map((x) => ({ orgId: tenant, id: x.id, name: x.name, instructions: x.instructions, kind, contractType: x.contractType ?? null, texts: x.texts ?? null, ticketType: x.ticketType ?? null }));
     await db.insert(templates).values(rows).onConflictDoNothing();
     tp.push(...rows);
   }
@@ -143,7 +144,7 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
       quoteId: x.quoteId ?? undefined,
       file: x.fileData ? { name: x.fileName ?? '', mediaType: x.fileType ?? '', data: x.fileData } : undefined,
     })),
-    tasks: tk.map((x) => ({ id: x.id, clientId: x.projectId, title: x.title, status: x.status as 'todo' | 'bezig' | 'klaar', assigneeId: x.assigneeId, deadline: x.deadline })),
+    tasks: tk.map((x) => ({ id: x.id, clientId: x.projectId, title: x.title, status: x.status as 'todo' | 'bezig' | 'klaar', assigneeId: x.assigneeId, deadline: x.deadline, ticketId: x.ticketId ?? undefined, note: x.note ?? undefined })),
     tickets: tc.map((x) => ({
       id: x.id,
       clientId: x.projectId,
@@ -154,6 +155,9 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
       attachment: x.attachmentData ? { name: x.attachmentName ?? '', mediaType: x.attachmentType ?? '', data: x.attachmentData } : undefined,
       assessment: (x.assessment as Assessment | null) ?? undefined,
       letters: lettersByTicket.get(x.id) ?? [],
+      ...((x.extra as Partial<Ticket> | null) ?? {}),
+      requestToken: x.requestToken ?? undefined,
+      ratingToken: x.ratingToken ?? undefined,
     })),
     templates: tp.map((x) => ({
       id: x.id,
@@ -161,6 +165,8 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
       instructions: x.instructions,
       kind: x.kind as TemplateKind,
       contractType: (x.contractType ?? undefined) as ContractType | undefined,
+      texts: (x.texts as Partial<Record<CustomerLang, string>> | null) ?? undefined,
+      ticketType: x.ticketType ?? undefined,
     })),
     docs: dc.map((x) => ({
       id: x.id,
@@ -282,7 +288,7 @@ export async function applyChanges(tenant: string, c: Changes) {
       stmts.push(
         upsert(
           tasks,
-          c.tasks.upsert.map((x) => ({ ...org, id: x.id, projectId: x.clientId, title: x.title, status: x.status, assigneeId: x.assigneeId, deadline: x.deadline })),
+          c.tasks.upsert.map((x) => ({ ...org, id: x.id, projectId: x.clientId, title: x.title, status: x.status, assigneeId: x.assigneeId, deadline: x.deadline, ticketId: x.ticketId ?? null, note: x.note ?? null })),
         ),
       );
   }
@@ -310,6 +316,24 @@ export async function applyChanges(tenant: string, c: Changes) {
             attachmentName: x.attachment?.name ?? null,
             attachmentType: x.attachment?.mediaType ?? null,
             attachmentData: x.attachment?.data ?? null,
+            requestToken: x.requestToken ?? null,
+            ratingToken: x.ratingToken ?? null,
+            extra: {
+              assigneeId: x.assigneeId,
+              type: x.type,
+              done: x.done,
+              nextStep: x.nextStep,
+              parentId: x.parentId,
+              followUpDate: x.followUpDate,
+              docId: x.docId,
+              closedAt: x.closedAt,
+              closingMessage: x.closingMessage,
+              checklist: x.checklist,
+              requestSentAt: x.requestSentAt,
+              ratingRequested: x.ratingRequested,
+              rating: x.rating,
+              attention: x.attention,
+            },
           })),
           ['source', 'fromEmail'],
         ),
@@ -340,7 +364,7 @@ export async function applyChanges(tenant: string, c: Changes) {
       stmts.push(
         upsert(
           templates,
-          c.templates.upsert.map((x) => ({ ...org, id: x.id, name: x.name, instructions: x.instructions, kind: x.kind ?? 'brief', contractType: x.contractType ?? null })),
+          c.templates.upsert.map((x) => ({ ...org, id: x.id, name: x.name, instructions: x.instructions, kind: x.kind ?? 'brief', contractType: x.contractType ?? null, texts: x.texts ?? null, ticketType: x.ticketType ?? null })),
         ),
       );
   }

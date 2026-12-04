@@ -32,7 +32,7 @@ export default function Tickets() {
       <div className="tk-filters">
         <select value={status} onChange={(e) => setStatus(e.target.value as TicketStatus | '')} aria-label={t('Status')}>
           <option value="">{t('Alle statussen')}</option>
-          {(['open', 'bezig', 'afgehandeld'] as TicketStatus[]).map((s) => (
+          {(['open', 'bezig', 'wachten', 'afgehandeld'] as TicketStatus[]).map((s) => (
             <option key={s} value={s}>
               {ticketLabel(s)}
             </option>

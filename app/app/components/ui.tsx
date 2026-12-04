@@ -41,7 +41,7 @@ export function PageHead({ title, sub, action, space }: { title: string; sub?: s
 }
 
 const TASK_LABEL: Record<TaskStatus, string> = { todo: 'Te doen', bezig: 'Bezig', klaar: 'Klaar' };
-const TICKET_LABEL: Record<TicketStatus, string> = { open: 'Open', bezig: 'In behandeling', afgehandeld: 'Afgehandeld' };
+const TICKET_LABEL: Record<TicketStatus, string> = { open: 'Open', bezig: 'In behandeling', wachten: 'Wachten op antwoord', afgehandeld: 'Afgehandeld' };
 
 export const taskLabel = (s: TaskStatus) => t(TASK_LABEL[s]);
 export const ticketLabel = (s: TicketStatus) => t(TICKET_LABEL[s]);

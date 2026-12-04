@@ -1,0 +1,27 @@
+/* klantpagina's (zonder inloggen) */
+.pt { min-height: 100vh; padding: 32px 16px 64px; background: var(--background); font-family: var(--font-ui); color: var(--slate); }
+.pt-wrap { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.pt-card { padding: 28px; border: 1px solid #e2e8f0; border-radius: var(--r-card); background: #fff; }
+.pt h1 { margin-bottom: 8px; font-family: var(--font-brand); font-size: 26px; font-weight: 800; color: var(--midnight); }
+.pt-lead { line-height: 1.55; color: var(--slate-muted); }
+.pt-items { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+.pt-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: var(--r-btn); }
+.pt-item.done { border-color: #a7f3d0; background: #ecfdf5; }
+.pt-item strong { color: var(--midnight); }
+.pt-item small { display: block; color: var(--success); font-weight: 600; }
+.pt-btn { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; border: 1px solid var(--lavender); border-radius: var(--r-btn); background: #fff; color: var(--royal); font: inherit; font-weight: 600; cursor: pointer; }
+.pt-btn.primary { border-color: transparent; background: var(--royal); color: #fff; }
+.pt-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.pt-btn input { display: none; }
+.pt-msg { padding: 12px 14px; border-radius: var(--r-btn); font-weight: 600; }
+.pt-msg.ok { background: #ecfdf5; color: var(--success); }
+.pt-msg.err { background: #fef2f2; color: var(--error); }
+.pt-stars { display: flex; gap: 6px; }
+.pt-stars button { border: 0; background: none; font-size: 34px; line-height: 1; color: #cbd5e1; cursor: pointer; }
+.pt-stars button.on { color: #f59e0b; }
+.pt-stars.small button { font-size: 24px; }
+.pt-sub { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+.pt-sub-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.pt textarea { width: 100%; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-input); font: inherit; }
+.pt label { display: block; margin-top: 18px; font-weight: 600; color: var(--midnight); }
+.pt-foot { text-align: center; font-size: 13px; color: var(--slate-muted); }

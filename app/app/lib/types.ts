@@ -129,9 +129,12 @@ export interface Task {
   status: TaskStatus;
   assigneeId: string;
   deadline: string;
+  /** Interne taak bij een ticket (optioneel). */
+  ticketId?: string;
+  note?: string;
 }
 
-export type TicketStatus = 'open' | 'bezig' | 'afgehandeld';
+export type TicketStatus = 'open' | 'bezig' | 'wachten' | 'afgehandeld';
 
 /** Gegevens die de AI uit een aanslag van de Belastingdienst haalt. */
 export interface Assessment {
@@ -181,9 +184,61 @@ export interface Ticket {
   attachment?: Attachment;
   assessment?: Assessment;
   letters: Letter[];
+  /** Verantwoordelijke medewerker. */
+  assigneeId?: string;
+  /** Soort ticket, bepaalt sjablonen en of om een beoordeling wordt gevraagd. */
+  type?: string;
+  /** "Afgerond": wat al gedaan is (handmatig toegevoegd). */
+  done?: string[];
+  /** "Volgende stap". */
+  nextStep?: string;
+  /** Vervolgticket: het ticket waar dit uit voortkomt, en de controledatum. */
+  parentId?: string;
+  followUpDate?: string;
+  /** Verwijzing naar het verzonden document. */
+  docId?: string;
+  closedAt?: string;
+  closingMessage?: string;
+  /** Documenten opvragen (punt 2). */
+  checklist?: ChecklistItem[];
+  requestToken?: string;
+  requestSentAt?: string;
+  /** Klantbeoordeling (punt 6). */
+  ratingRequested?: boolean;
+  ratingToken?: string;
+  rating?: Rating;
+  /** Lage beoordeling: aandacht nodig. */
+  attention?: boolean;
 }
 
-export type TemplateKind = 'brief' | 'contract';
+export interface ChecklistItem {
+  id: string;
+  label: string;
+  file?: Attachment;
+  uploadedAt?: string;
+}
+
+export interface Rating {
+  score: number;
+  speed?: number;
+  quality?: number;
+  communication?: number;
+  comment?: string;
+  at: string;
+}
+
+/** Soorten tickets met hun standaardinstellingen (punt 5 en 6). */
+export interface TicketType {
+  id: string;
+  name: string;
+  /** Standaard om een beoordeling vragen? */
+  askRating: boolean;
+  ratingQuestion: string;
+  /** Voorgesteld vervolgticket (leeg = geen). */
+  followUp?: string;
+}
+
+export type TemplateKind = 'brief' | 'contract' | 'bericht';
 export type ContractType = 'partner' | 'rc' | 'lening';
 
 export interface Template {
@@ -194,6 +249,9 @@ export interface Template {
   kind?: TemplateKind;
   /** Bij contracten: welk formulier en welke berekeningen horen erbij. */
   contractType?: ContractType;
+  /** Bij berichten: tekst per taal en voor welk soort ticket. */
+  texts?: Partial<Record<CustomerLang, string>>;
+  ticketType?: string;
 }
 
 /** Document (brief of contract), op space-niveau; een project is optioneel. */

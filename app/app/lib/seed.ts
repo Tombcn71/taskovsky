@@ -4,6 +4,33 @@ export const uid = () => Date.now().toString(36) + Math.random().toString(36).sl
 
 const inDays = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 
+/** Standaard afsluitberichten aan de klant, per taal (punt 4 en 5). Velden: [klantnaam], [verzenddatum], [controledatum]. */
+export const DEFAULT_MESSAGES: Template[] = [
+  {
+    id: 'tpl-msg-regeling',
+    kind: 'bericht',
+    ticketType: 'betalingsregeling',
+    name: 'Betalingsregeling aangevraagd',
+    instructions: '',
+    texts: {
+      nl: 'Beste [klantnaam],\n\nOp [verzenddatum] hebben wij namens jou een betalingsregeling aangevraagd bij de Belastingdienst. We houden de voortgang in de gaten en controleren de status opnieuw op [controledatum]. Zodra wij een reactie ontvangen, laten we weten wat de volgende stap is.\n\nMet vriendelijke groet,',
+      pl: 'Dzień dobry [klantnaam],\n\n[verzenddatum] złożyliśmy w Twoim imieniu wniosek o rozłożenie płatności na raty w Belastingdienst. Śledzimy postęp i ponownie sprawdzimy status [controledatum]. Gdy tylko otrzymamy odpowiedź, poinformujemy Cię o kolejnym kroku.\n\nZ poważaniem,',
+      en: 'Dear [klantnaam],\n\nOn [verzenddatum] we applied for a payment arrangement with the Dutch Tax Administration on your behalf. We are following up and will check the status again on [controledatum]. As soon as we receive a reply, we will let you know the next step.\n\nKind regards,',
+    },
+  },
+  {
+    id: 'tpl-msg-algemeen',
+    kind: 'bericht',
+    name: 'Afgerond',
+    instructions: '',
+    texts: {
+      nl: 'Beste [klantnaam],\n\nWe hebben je vraag afgerond. Heb je nog vragen, laat het ons gerust weten.\n\nMet vriendelijke groet,',
+      pl: 'Dzień dobry [klantnaam],\n\nZakończyliśmy obsługę Twojej sprawy. Jeśli masz pytania, daj nam znać.\n\nZ poważaniem,',
+      en: 'Dear [klantnaam],\n\nWe have completed your request. If you have any questions, just let us know.\n\nKind regards,',
+    },
+  },
+];
+
 /** Standaard contractsjablonen (naast de brieven). */
 export const DEFAULT_CONTRACTS: Template[] = [
   {
@@ -178,7 +205,7 @@ export function createWorkspace(name: string, email: string, orgName: string): W
         'We krijgen steeds meer advertenties van Poolse winkels op de website. Moeten we daar btw over rekenen en moeten we ons dan aanmelden?',
       ),
     ],
-    templates: [...DEFAULT_TEMPLATES, ...DEFAULT_CONTRACTS],
+    templates: [...DEFAULT_TEMPLATES, ...DEFAULT_CONTRACTS, ...DEFAULT_MESSAGES],
     docs: [],
     customers: [],
     agreements: [],

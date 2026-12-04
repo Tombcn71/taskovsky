@@ -2,7 +2,9 @@
 
 import { useState, type FormEvent } from 'react';
 import { useWorkspace } from '../lib/store';
-import type { ContractType, Template, TemplateKind } from '../lib/types';
+import type { ContractType, CustomerLang, Template, TemplateKind } from '../lib/types';
+import { CUSTOMER_LANGS } from '../lib/customers';
+import { TICKET_TYPES } from '../lib/tickets';
 import { Modal } from './ui';
 import { t as tr } from '../lib/i18n';
 import { useConfirm } from './feedback';
@@ -13,6 +15,7 @@ export default function TemplatesManager() {
   const confirm = useConfirm();
   const [editing, setEditing] = useState<Template | null>(null);
   const [kind, setKind] = useState<TemplateKind>('brief');
+  const [msgLang, setMsgLang] = useState<CustomerLang>('nl');
   const list = ws.templates.filter((t) => (t.kind ?? 'brief') === kind);
 
   function save(e: FormEvent) {
@@ -35,7 +38,7 @@ export default function TemplatesManager() {
     <>
       <div className="tk-subhead">
         <p className="tk-muted">
-          {tr(kind === 'brief' ? 'Instructies voor de AI per soort brief. Schrijf hier hoe jullie kantoor deze brief opstelt.' : 'Instructies voor de AI per soort contract.')}
+          {tr(kind === 'brief' ? 'Instructies voor de AI per soort brief. Schrijf hier hoe jullie kantoor deze brief opstelt.' : kind === 'contract' ? 'Instructies voor de AI per soort contract.' : 'Berichten aan klanten, per taal. Ze worden voorgesteld bij het sluiten van een ticket.')}
         </p>
         <button className="tk-btn primary" onClick={() => setEditing({ id: uid(), name: '', instructions: '', kind, contractType: kind === 'contract' ? 'lening' : undefined })}>
           {tr('+ Sjabloon')}
@@ -48,12 +51,24 @@ export default function TemplatesManager() {
         <button className={kind === 'contract' ? 'active' : ''} onClick={() => setKind('contract')}>
           {tr('Contracten')}
         </button>
+        <button className={kind === 'bericht' ? 'active' : ''} onClick={() => setKind('bericht')}>
+          {tr('Berichten')}
+        </button>
       </div>
       <div className="tk-cards">
         {list.map((t) => (
           <article key={t.id} className="tk-card">
             <h3>{t.name}</h3>
-            <p className="tk-muted tk-clamp">{t.instructions}</p>
+            <p className="tk-muted tk-clamp">{t.kind === 'bericht' ? t.texts?.nl ?? Object.values(t.texts ?? {})[0] ?? '' : t.instructions}</p>
+            {t.kind === 'bericht' && (
+              <p className="tk-langs">
+                {CUSTOMER_LANGS.map((l) => (
+                  <span key={l.code} className={t.texts?.[l.code] ? 'on' : ''} title={tr(l.label)}>
+                    {l.code.toUpperCase()}
+                  </span>
+                ))}
+              </p>
+            )}
             <div className="tk-actions">
               <button className="tk-btn" onClick={() => setEditing(t)}>
                 {tr('Bewerken')}
@@ -83,10 +98,44 @@ export default function TemplatesManager() {
                 </select>
               </label>
             )}
-            <label>
-              {tr('Instructies voor de AI')}
-              <textarea rows={8} value={editing.instructions} onChange={(e) => setEditing({ ...editing, instructions: e.target.value })} required />
-            </label>
+            {editing.kind === 'bericht' ? (
+              <>
+                <div className="tk-grid-2">
+                  <label>
+                    {tr('Voorstellen bij')}
+                    <select value={editing.ticketType ?? ''} onChange={(e) => setEditing({ ...editing, ticketType: e.target.value || undefined })}>
+                      <option value="">{tr('Alle soorten tickets')}</option>
+                      {TICKET_TYPES.map((x) => (
+                        <option key={x.id} value={x.id}>
+                          {tr(x.name)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {tr('Taal')}
+                    <select value={msgLang} onChange={(e) => setMsgLang(e.target.value as CustomerLang)}>
+                      {CUSTOMER_LANGS.map((l) => (
+                        <option key={l.code} value={l.code}>
+                          {tr(l.label)}
+                          {editing.texts?.[l.code] ? ' ✓' : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <label>
+                  {tr('Tekst')} ({msgLang.toUpperCase()})
+                  <textarea rows={9} value={editing.texts?.[msgLang] ?? ''} onChange={(e) => setEditing({ ...editing, texts: { ...editing.texts, [msgLang]: e.target.value } })} />
+                </label>
+                <p className="tk-note">{tr('Velden: [klantnaam], [verzenddatum], [controledatum]. Laat een taal leeg als er (nog) geen vertaling is; dat zie je dan vóór verzending.')}</p>
+              </>
+            ) : (
+              <label>
+                {tr('Instructies voor de AI')}
+                <textarea rows={8} value={editing.instructions} onChange={(e) => setEditing({ ...editing, instructions: e.target.value })} required />
+              </label>
+            )}
             <button className="tk-btn primary">{tr('Opslaan')}</button>
           </form>
         )}

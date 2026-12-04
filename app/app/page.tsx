@@ -49,12 +49,63 @@ export default function Dashboard() {
         </p>
       )}
 
+      {(() => {
+        const today = new Date().toISOString().slice(0, 10);
+        const checks = ws.tickets.filter((x) => x.status === 'wachten' && x.followUpDate && x.followUpDate <= today && (!x.assigneeId || x.assigneeId === me.id));
+        const ready = ws.tickets.filter((x) => x.status !== 'afgehandeld' && (x.checklist ?? []).length > 0 && (x.checklist ?? []).every((c) => c.file));
+        const attention = ws.tickets.filter((x) => x.attention);
+        if (!checks.length && !ready.length && !attention.length) return null;
+        return (
+          <section className="tk-card tk-alerts">
+            {checks.length > 0 && (
+              <div>
+                <h3>{t('Te controleren')}</h3>
+                <ul className="tk-bullets">
+                  {checks.map((x) => (
+                    <li key={x.id}>
+                      <Link href={`/app/tickets/${x.id}`}>{x.subject}</Link> · {formatDate(x.followUpDate ?? '')}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {ready.length > 0 && (
+              <div>
+                <h3>{t('Documenten klaar voor controle')}</h3>
+                <ul className="tk-bullets">
+                  {ready.map((x) => (
+                    <li key={x.id}>
+                      <Link href={`/app/tickets/${x.id}`}>{x.subject}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {attention.length > 0 && (
+              <div>
+                <h3>{t('Aandacht nodig')}</h3>
+                <ul className="tk-bullets">
+                  {attention.map((x) => (
+                    <li key={x.id}>
+                      <Link href={`/app/tickets/${x.id}`}>{x.subject}</Link> · {x.rating?.score}★
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+        );
+      })()}
+
       <div className="tk-quick">
         <Link className="tk-btn" href="/app/documenten/nieuw?soort=brief">
           {t('+ Nieuwe brief')}
         </Link>
         <Link className="tk-btn" href="/app/documenten/nieuw?soort=contract">
           {t('+ Nieuw contract')}
+        </Link>
+        <Link className="tk-btn" href="/app/beoordelingen">
+          {t('Beoordelingen')}
         </Link>
       </div>
 

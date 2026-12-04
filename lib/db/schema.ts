@@ -142,6 +142,8 @@ export const tasks = pgTable(
     status: text('status').notNull().default('todo'), // todo | bezig | klaar
     assigneeId: text('assignee_id').notNull().default(''),
     deadline: text('deadline').notNull().default(''),
+    ticketId: text('ticket_id'),
+    note: text('note'),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('tasks_org_idx').on(t.orgId), index('tasks_project_idx').on(t.projectId)],
 );
@@ -163,6 +165,9 @@ export const tickets = pgTable(
     attachmentName: text('attachment_name'),
     attachmentType: text('attachment_type'),
     attachmentData: text('attachment_data'),
+    extra: jsonb('extra'), // verantwoordelijke, soort, afgerond, volgende stap, vervolg, checklist, beoordeling
+    requestToken: text('request_token'),
+    ratingToken: text('rating_token'),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('tickets_org_idx').on(t.orgId), index('tickets_project_idx').on(t.projectId)],
 );
@@ -191,8 +196,10 @@ export const templates = pgTable(
     orgId: orgId(),
     name: text('name').notNull(),
     instructions: text('instructions').notNull().default(''),
-    kind: text('kind').notNull().default('brief'), // brief | contract
+    kind: text('kind').notNull().default('brief'), // brief | contract | bericht
     contractType: text('contract_type'), // partner | rc | lening
+    texts: jsonb('texts'),
+    ticketType: text('ticket_type'),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('templates_org_idx').on(t.orgId)],
 );
