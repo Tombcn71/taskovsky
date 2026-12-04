@@ -350,6 +350,7 @@ const PL: Record<string, string> = {
   'Laag': 'Niski',
   'Maak een ticket, een taak of een project voor deze klant.': 'Utwórz zgłoszenie, zadanie lub projekt dla tego klienta.',
   'Mijn werk': 'Moja praca',
+  'Team tickets': 'Zgłoszenia zespołu',
   'Toewijzen': 'Przypisz',
   'Mij': 'Mnie',
   'Toewijzen aan': 'Przypisz do',

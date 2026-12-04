@@ -26,7 +26,11 @@ export default function Team() {
       toast(t('Uitnodiging verstuurd naar {email}', { email }));
     }
     update(
-      (w) => ({ ...w, members: [...w.members, { id: uid(), name, email, role, status: 'uitgenodigd' }] }),
+      (w) => {
+        const id = uid();
+        // een nieuwe medewerker krijgt meteen toegang tot alle ruimtes van het kantoor
+        return { ...w, members: [...w.members, { id, name, email, role, status: 'uitgenodigd' }], spaces: w.spaces.map((sp) => ({ ...sp, memberIds: [...sp.memberIds, id] })) };
+      },
       `${name} uitgenodigd als ${role}`,
     );
     setEmail('');

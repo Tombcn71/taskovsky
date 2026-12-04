@@ -24,6 +24,7 @@ export default function Dashboard() {
   const byDue = (a: Ticket, b: Ticket) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999') || b.createdAt.localeCompare(a.createdAt);
   const unassigned = open.filter((x) => !x.assigneeId).sort(byUrgency);
   const list = view === 'open' ? unassigned : open.filter((x) => x.assigneeId === (view === 'mine' ? me.id : view)).sort(byDue);
+  const team = ws.members.filter((m) => m.status === 'actief' && m.id !== me.id);
   const assign = () => {
     const ids = new Set(chosen);
     update((w) => ({ ...w, tickets: w.tickets.map((k) => (ids.has(k.id) ? { ...k, assigneeId: giveTo, seenAt: k.seenAt ?? new Date().toISOString() } : k)) }), 'Tickets toegewezen');
@@ -51,7 +52,7 @@ export default function Dashboard() {
     <>
       <h1 className="tk-greet">{t('Goedemorgen, {name}', { name: me.name.split(' ')[0] })}</h1>
 
-      <div className="tk-tiles">
+      <div className="tk-tiles main">
         <button className={view === 'mine' ? 'tk-tile active' : 'tk-tile'} onClick={() => setView('mine')}>
           <span className="tk-tile-n">{open.filter((x) => x.assigneeId === me.id).length}</span>
           <span className="tk-tile-l">{t('Mijn tickets')}</span>
@@ -60,16 +61,23 @@ export default function Dashboard() {
           <span className="tk-tile-n">{unassigned.length}</span>
           <span className="tk-tile-l">{t('Open tickets')}</span>
         </button>
-        {isOwner &&
-          ws.members
-            .filter((m) => m.status === 'actief' && m.id !== me.id)
-            .map((m) => (
+      </div>
+
+      {isOwner && team.length > 0 && (
+        <>
+          <h2 className="tk-list-h">{t('Team tickets')}</h2>
+          <div className="tk-tiles team">
+            {team.map((m) => (
               <button key={m.id} className={view === m.id ? 'tk-tile active' : 'tk-tile'} onClick={() => setView(m.id)}>
-                <span className="tk-tile-n">{open.filter((x) => x.assigneeId === m.id).length}</span>
                 <span className="tk-tile-l">{m.name.split(' ')[0]}</span>
+                <span className="tk-tile-n">{open.filter((x) => x.assigneeId === m.id).length}</span>
               </button>
             ))}
-      </div>
+          </div>
+        </>
+      )}
+
+      <h2 className="tk-list-h">{view === 'mine' ? t('Mijn tickets') : view === 'open' ? t('Open tickets') : t('Tickets van {name}', { name: (team.find((m) => m.id === view)?.name ?? '').split(' ')[0] })}</h2>
 
       <section className="tk-queue">
         {view === 'open' && list.length > 0 && (
