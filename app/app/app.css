@@ -898,3 +898,25 @@
 .tk-tiles.team .tk-tile-n { font-size: 20px; }
 .tk-tiles.team .tk-tile-l { font-size: 14px; color: var(--ink); }
 @media (max-width: 520px) { .tk-tiles.main { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* antwoord op een ticket */
+.tk-reply { display: flex; flex-direction: column; gap: 12px; }
+.tk-reply h2 { margin: 0; font-size: 18px; }
+.tk-reply textarea { width: 100%; }
+.tk-mic.on { border-color: var(--danger, #c0392b); color: var(--danger, #c0392b); }
+.tk-mic { display: inline-flex; align-items: center; gap: 8px; }
+.tk-mic.on svg { animation: tk-pulse 1s ease-in-out infinite; }
+@keyframes tk-pulse { 50% { opacity: 0.35; } }
+.tk-voice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
+.tk-voice .tk-tiles.main { margin-bottom: 0; }
+.tk-voice > .tk-card { flex: 1 0 100%; }
+.tk-voice > .tk-mic { margin-right: 48px; }
+@media (max-width: 520px) { .tk-voice > .tk-mic { margin-right: 0; } }
+
+/* secretariaat */
+.tk-upload { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.tk-upload p { margin: 0; max-width: 560px; }
+.tk-check { display: flex; gap: 10px; align-items: flex-start; }
+.tk-setting label { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.tk-setting label > span { display: flex; flex-direction: column; gap: 4px; }
+.tk-card > p.tk-muted + .tk-form { margin-top: 14px; }

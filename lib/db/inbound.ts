@@ -96,7 +96,7 @@ export async function ingestMail(mail: InboundMail): Promise<{ status: 'created'
   if (!customer) {
     const id = uid();
     const name = sender.name || (FREE.has(sender.domain) ? sender.email : sender.domain.replace(/\.[a-z]+$/, ''));
-    await db.insert(customers).values({ orgId, id, spaceId: space.id, name, kind: 'bedrijf', contact: sender.name, email: sender.email, phone: '', address: '', postcode: '', city: '', kvk: '', bsn: '', btw: '', language: 'pl', notes: 'Automatisch aangemaakt uit een binnengekomen mail.' });
+    await db.insert(customers).values({ orgId, id, spaceId: space.id, name, kind: 'bedrijf', contact: sender.name, email: sender.email, phone: '', address: '', postcode: '', city: '', kvk: '', bsn: '', language: 'pl', notes: 'Automatisch aangemaakt uit een binnengekomen mail.' });
     customer = { id, name } as typeof cust[number];
     newCustomer = true;
   }

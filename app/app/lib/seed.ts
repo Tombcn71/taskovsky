@@ -218,6 +218,7 @@ export function createWorkspace(name: string, email: string, orgName: string): W
     agreements: [],
     timeEntries: [],
     quotes: [],
+    post: [],
     log: [],
   };
 }

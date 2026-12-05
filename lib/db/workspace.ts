@@ -6,7 +6,7 @@ import 'server-only';
 import { and, desc, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
 import type { PgTable } from 'drizzle-orm/pg-core';
-import { db, activity, agreements, quotes, timeEntries, customers, documents, letters, members, projects, spaceMembers, spaces, tasks, templates, tickets, workspaces } from './index';
+import { db, activity, agreements, postItems, quotes, timeEntries, customers, documents, letters, members, projects, spaceMembers, spaces, tasks, templates, tickets, workspaces } from './index';
 import type { Changes } from './changes';
 import { PLANS, TRIAL_DAYS } from '../plans';
 import { DEFAULT_CONTRACTS, DEFAULT_MESSAGES, DEFAULT_SJABLONEN, createWorkspace, newSpace, uid } from '@/app/app/lib/seed';
@@ -36,7 +36,7 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
   const [ws] = await db.select().from(workspaces).where(eq(workspaces.id, tenant));
   if (!ws) return null;
 
-  const [m, s, sm, p, tk, tc, l, tp, a, dc, cu, ag, te, qu] = await Promise.all([
+  const [m, s, sm, p, tk, tc, l, tp, a, dc, cu, ag, te, qu, po] = await Promise.all([
     db.select().from(members).where(eq(members.orgId, tenant)),
     db.select().from(spaces).where(eq(spaces.orgId, tenant)).orderBy(spaces.createdAt),
     db.select().from(spaceMembers).where(eq(spaceMembers.orgId, tenant)),
@@ -51,6 +51,7 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
     db.select().from(agreements).where(eq(agreements.orgId, tenant)),
     db.select().from(timeEntries).where(eq(timeEntries.orgId, tenant)),
     db.select().from(quotes).where(eq(quotes.orgId, tenant)).orderBy(desc(quotes.createdAt)),
+    db.select().from(postItems).where(eq(postItems.orgId, tenant)).orderBy(desc(postItems.createdAt)),
   ]);
 
   // bestaande kantoren krijgen één keer de standaardcontracten en -berichten erbij
@@ -74,6 +75,8 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
     }
   }
   if (!me) return null;
+  // BSN en omzetbelastingnummer gaan alleen naar wie ze mag zien: de rest krijgt ze niet eens in de browser
+  const taxIdsVisible = me.role === 'eigenaar' || ws.staffSeesTaxIds;
 
   const lettersByTicket = new Map<string, Letter[]>();
   for (const x of l) {
@@ -93,6 +96,8 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
 
   return {
     orgName: ws.name,
+    taxIdsVisible,
+    staffSeesTaxIds: ws.staffSeesTaxIds,
     currentUserId: me.id,
     currentSpaceId: s[0]?.id ?? '',
     members: m.map((x) => ({
@@ -133,8 +138,25 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
       ...((x.extra as { logo?: Attachment; terms?: Attachment } | null) ?? {}),
     })),
     clients: p.map((x) => ({ id: x.id, spaceId: x.spaceId, name: x.name, customerId: x.customerId ?? undefined })),
-    customers: cu.map(({ orgId: _o, createdAt: _c, ...x }) => ({ ...x, kind: x.kind as 'bedrijf' | 'particulier', language: x.language as CustomerLang, portalToken: x.portalToken ?? undefined })),
+    customers: cu.map(({ orgId: _o, createdAt: _c, btw: _b, ...x }) => ({ ...x, bsn: taxIdsVisible ? x.bsn : '', vatTaxNumber: taxIdsVisible ? x.vatTaxNumber : '', country: x.country === 'PL' ? ('PL' as const) : ('NL' as const), kind: x.kind as 'bedrijf' | 'particulier', language: x.language as CustomerLang, portalToken: x.portalToken ?? undefined })),
     quotes: qu.map((x) => ({ ...(x.data as Quote), id: x.id, spaceId: x.spaceId, customerId: x.customerId, status: x.status as Quote['status'], token: x.token ?? undefined })),
+    post: po.map((x) => ({
+      id: x.id,
+      spaceId: x.spaceId,
+      status: x.status as 'nieuw' | 'gearchiveerd' | 'ticket',
+      file: { name: x.fileName ?? '', mediaType: x.fileType ?? '', data: x.fileData ?? '' },
+      sender: x.sender,
+      letterDate: x.letterDate,
+      reference: x.reference,
+      subject: x.subject,
+      deadline: x.deadline,
+      text: x.text,
+      customerId: x.customerId ?? undefined,
+      note: x.note,
+      ticketId: x.ticketId ?? undefined,
+      createdAt: x.createdAt,
+      createdBy: x.createdBy,
+    })),
     agreements: ag.map((x) => ({
       id: x.id,
       customerId: x.customerId,
@@ -202,7 +224,15 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
   };
 }
 
-export async function applyChanges(tenant: string, c: Changes) {
+/** Mag deze gebruiker het BSN en het omzetbelastingnummer van klanten zien en wijzigen? */
+export async function canSeeTaxIds(tenant: string, clerkUserId: string) {
+  const [w] = await db.select({ open: workspaces.staffSeesTaxIds }).from(workspaces).where(eq(workspaces.id, tenant));
+  if (w?.open) return true;
+  const [m] = await db.select({ role: members.role }).from(members).where(and(eq(members.orgId, tenant), eq(members.clerkUserId, clerkUserId)));
+  return m?.role === 'eigenaar';
+}
+
+export async function applyChanges(tenant: string, c: Changes, canSeeTax = true) {
   const stmts: Stmt[] = [];
   const org = { orgId: tenant };
 
@@ -248,8 +278,18 @@ export async function applyChanges(tenant: string, c: Changes) {
     if (c.customers.delete.length) {
       stmts.push(db.delete(customers).where(and(eq(customers.orgId, tenant), inArray(customers.id, c.customers.delete))));
       stmts.push(db.delete(agreements).where(and(eq(agreements.orgId, tenant), inArray(agreements.customerId, c.customers.delete))));
+      stmts.push(db.update(postItems).set({ customerId: null }).where(and(eq(postItems.orgId, tenant), inArray(postItems.customerId, c.customers.delete))));
     }
-    if (c.customers.upsert.length) stmts.push(upsert(customers, c.customers.upsert.map((x) => ({ ...org, ...x, portalToken: x.portalToken ?? null })), ['createdAt']));
+    if (c.customers.upsert.length) {
+      // wie de nummers niet ziet, laat ze ongemoeid: ze zijn voor hem leeg en mogen niet worden overschreven
+      stmts.push(
+        upsert(
+          customers,
+          c.customers.upsert.map(({ bsn, vatTaxNumber, ...x }) => ({ ...org, ...x, ...(canSeeTax ? { bsn, vatTaxNumber: vatTaxNumber ?? '' } : {}), country: x.country ?? 'NL', portalToken: x.portalToken ?? null })),
+          canSeeTax ? ['createdAt'] : ['createdAt', 'bsn', 'vatTaxNumber'],
+        ),
+      );
+    }
   }
 
   if (c.timeEntries) {
@@ -305,6 +345,17 @@ export async function applyChanges(tenant: string, c: Changes) {
             fileType: file?.mediaType ?? null,
             fileData: file?.data ?? null,
           })),
+        ),
+      );
+  }
+
+  if (c.post) {
+    if (c.post.delete.length) stmts.push(db.delete(postItems).where(and(eq(postItems.orgId, tenant), inArray(postItems.id, c.post.delete))));
+    if (c.post.upsert.length)
+      stmts.push(
+        upsert(
+          postItems,
+          c.post.upsert.map(({ file, ...x }) => ({ ...org, ...x, customerId: x.customerId ?? null, ticketId: x.ticketId ?? null, fileName: file.name, fileType: file.mediaType, fileData: file.data })),
         ),
       );
   }
@@ -365,6 +416,7 @@ export async function applyChanges(tenant: string, c: Changes) {
               newCustomer: x.newCustomer,
               emailIds: x.emailIds,
               messageIds: x.messageIds,
+              postIds: x.postIds,
               ratingRequested: x.ratingRequested,
               rating: x.rating,
               attention: x.attention,
@@ -487,6 +539,7 @@ export async function wipeWorkspace(tenant: string) {
     db.delete(documents).where(eq(documents.orgId, tenant)),
     db.delete(customers).where(eq(customers.orgId, tenant)),
     db.delete(agreements).where(eq(agreements.orgId, tenant)),
+    db.delete(postItems).where(eq(postItems.orgId, tenant)),
     db.delete(timeEntries).where(eq(timeEntries.orgId, tenant)),
     db.delete(quotes).where(eq(quotes.orgId, tenant)),
     db.delete(members).where(eq(members.orgId, tenant)),

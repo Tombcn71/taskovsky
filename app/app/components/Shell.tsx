@@ -23,6 +23,7 @@ const NAV: { href: string; label: string; icon: string; sub?: boolean; bottom?: 
   { href: '/app/projecten', label: 'Projecten', icon: 'M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1', sub: true },
   { href: '/app/tickets', label: 'Tickets', icon: 'M3 8a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 000-4V8z', sub: true },
   { href: '/app/taken', label: 'Taken', icon: 'M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9', sub: true },
+  { href: '/app/secretariaat', label: 'Secretariaat', icon: 'M3 6h18v12H3zM3 7l9 6 9-6' },
   { href: '/app/documenten', label: 'Documenten', icon: SPARKLES, also: ['/app/sjabloon'] },
   { href: '/app/offertes', label: 'Offertes', icon: 'M9 12h6M9 16h6M9 8h2M5 3h10l4 4v14H5z' },
   { href: '/app/tijd', label: 'Tijd', icon: 'M12 7v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18z', bottom: true },

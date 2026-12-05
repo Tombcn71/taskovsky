@@ -1,0 +1,1 @@
+ALTER TABLE "customers" ADD COLUMN "vat_identification_number" text DEFAULT '' NOT NULL;

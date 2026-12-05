@@ -21,6 +21,8 @@ export const workspaces = pgTable('workspaces', {
   currentPeriodEnd: timestamp('current_period_end', { withTimezone: true }),
   mollieCustomerId: text('mollie_customer_id'),
   mollieSubscriptionId: text('mollie_subscription_id'),
+  // mogen medewerkers het BSN en het omzetbelastingnummer van klanten zien? De eigenaar altijd.
+  staffSeesTaxIds: boolean('staff_sees_tax_ids').notNull().default(false),
   pendingPaymentId: text('pending_payment_id'),
 });
 
@@ -104,7 +106,12 @@ export const customers = pgTable(
     city: text('city').notNull().default(''),
     kvk: text('kvk').notNull().default(''),
     bsn: text('bsn').notNull().default(''),
-    btw: text('btw').notNull().default(''),
+    btw: text('btw').notNull().default(''), // oud: vervangen door vatIdentificationNumber, wordt niet meer gebruikt
+    // btw-identificatienummer (facturen en klanten/leveranciers)
+    vatIdentificationNumber: text('vat_identification_number').notNull().default(''),
+    // omzetbelastingnummer (bij een eenmanszaak staat daar het BSN in) en land voor de controle van de nummers
+    vatTaxNumber: text('vat_tax_number').notNull().default(''),
+    country: text('country').notNull().default('NL'),
     language: text('language').notNull().default('pl'),
     notes: text('notes').notNull().default(''),
     portalToken: text('portal_token'),
@@ -148,6 +155,32 @@ export const agreements = pgTable(
     fileData: text('file_data'),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('agreements_org_idx').on(t.orgId), index('agreements_customer_idx').on(t.customerId)],
+);
+
+/** Post van het Secretariaat: binnengekomen brieven met uitgelezen gegevens en tekst. */
+export const postItems = pgTable(
+  'post_items',
+  {
+    id: text('id').notNull(),
+    orgId: orgId(),
+    spaceId: text('space_id').notNull(),
+    status: text('status').notNull().default('nieuw'), // nieuw | gearchiveerd | ticket
+    fileName: text('file_name'),
+    fileType: text('file_type'),
+    fileData: text('file_data'),
+    sender: text('sender').notNull().default(''),
+    letterDate: text('letter_date').notNull().default(''),
+    reference: text('reference').notNull().default(''),
+    subject: text('subject').notNull().default(''),
+    deadline: text('deadline').notNull().default(''),
+    text: text('text').notNull().default(''),
+    customerId: text('customer_id'),
+    note: text('note').notNull().default(''),
+    ticketId: text('ticket_id'),
+    createdAt: text('created_at').notNull(),
+    createdBy: text('created_by').notNull().default(''),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('post_org_idx').on(t.orgId), index('post_customer_idx').on(t.customerId)],
 );
 
 export const tasks = pgTable(

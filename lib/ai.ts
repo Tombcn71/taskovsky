@@ -167,6 +167,159 @@ export async function draftLetter(input: LetterInput): Promise<DraftResult> {
   return { content: text, warnings: checkLetter(text, a, regeling?.amounts ?? []) };
 }
 
+/* ---------- antwoord op een ticket ---------- */
+
+export interface ReplyInput {
+  /** Het bericht van de klant (het hele gesprek tot nu toe). */
+  message: string;
+  /** Wat de medewerker kort heeft ingesproken of getypt. */
+  notes: string;
+  customerName: string;
+  /** Taal van de klant, bijv. "Pools". */
+  language: string;
+  /** Naam van de medewerker (ondertekening) en van het kantoor. */
+  senderName: string;
+  officeName: string;
+}
+
+const REPLY_LANG: Record<string, string> = { pl: 'Pools', en: 'Engels', nl: 'Nederlands', sk: 'Slowaaks', uk: 'Oekraïens', ro: 'Roemeens', es: 'Spaans', ru: 'Russisch' };
+export const replyLanguage = (code?: string) => REPLY_LANG[code ?? ''] ?? 'Nederlands';
+
+/** Maakt van een korte, losse reactie een nette, formele mail aan de klant. */
+export async function polishReply(input: ReplyInput): Promise<string> {
+  if (!aiEnabled()) return `Geachte ${input.customerName},\n\n${input.notes}\n\nMet vriendelijke groet,\n${input.senderName}\n${input.officeName}\n\n(Demo-modus: er is geen AI-key ingesteld.)`;
+  const response = await client().messages.create({
+    model: MODEL,
+    max_tokens: 2000,
+    output_config: { effort: 'low' },
+    system:
+      'Je helpt een medewerker van een Nederlands administratiekantoor met het antwoord op een bericht van een klant. ' +
+      'Maak van de korte notitie van de medewerker een nette, vriendelijke en formele e-mail. Schrijf in de gevraagde taal. Neem geen geslacht aan. ' +
+      'Gebruik alleen wat in de notitie en het bericht van de klant staat: verzin geen bedragen, data, nummers of afspraken, en voeg geen toezeggingen toe. ' +
+      'Ontbreekt iets dat nodig is, zet dan een plaatshouder tussen vierkante haken, bijv. [datum]. ' +
+      'Geef alleen de e-mail terug als platte tekst (aanhef, inhoud, afsluiting, ondertekening met naam van de medewerker en het kantoor). Geen onderwerpregel, geen uitleg.',
+    messages: [
+      {
+        role: 'user',
+        content: `Taal van de e-mail: ${input.language}\nKlant: ${input.customerName}\nMedewerker: ${input.senderName}, ${input.officeName}\n\nBericht van de klant:\n${input.message.slice(-6000)}\n\nNotitie van de medewerker (wat het antwoord moet zeggen):\n${input.notes}`,
+      },
+    ],
+  });
+  if (response.stop_reason === 'refusal') throw new Error('De AI kon dit antwoord niet opstellen.');
+  const text = response.content
+    .filter((b): b is Anthropic.TextBlock => b.type === 'text')
+    .map((b) => b.text)
+    .join('\n')
+    .trim();
+  if (!text) throw new Error('Leeg antwoord ontvangen.');
+  return text;
+}
+
+/* ---------- binnengekomen post lezen ---------- */
+
+const PostSchema = z.object({
+  sender: z.string(),
+  letterDate: z.string(),
+  reference: z.string(),
+  subject: z.string(),
+  deadline: z.string(),
+  text: z.string(),
+  note: z.string(),
+});
+export type PostRead = z.infer<typeof PostSchema>;
+
+/** Leest een gescande of gefotografeerde brief: afzender, datum, kenmerk, onderwerp, termijn en de volledige tekst (OCR). */
+export async function readPost(doc: DocumentInput, name: string): Promise<PostRead> {
+  const empty: PostRead = { sender: '', letterDate: '', reference: '', subject: name.replace(/\.[a-z0-9]+$/i, ''), deadline: '', text: '', note: '' };
+  if (!aiEnabled()) return empty;
+  const fileBlock: Anthropic.ContentBlockParam =
+    doc.mediaType === 'application/pdf'
+      ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: doc.data } }
+      : { type: 'image', source: { type: 'base64', media_type: doc.mediaType as 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif', data: doc.data } };
+  const response = await client().messages.parse({
+    model: MODEL,
+    max_tokens: 8000,
+    output_config: { effort: 'low', format: zodOutputFormat(PostSchema) },
+    messages: [
+      {
+        role: 'user',
+        content: [
+          fileBlock,
+          {
+            type: 'text',
+            text:
+              'Dit is een brief die bij een Nederlands administratiekantoor is binnengekomen. Lees hem en geef: ' +
+              'sender (de afzender, bijv. "Belastingdienst" of de naam van het bedrijf), ' +
+              'letterDate (briefdatum als JJJJ-MM-DD), reference (het kenmerk, zaak- of aanslagnummer; kies het belangrijkste), ' +
+              'subject (het onderwerp na "Betreft", of een korte omschrijving van maximaal 12 woorden), ' +
+              'deadline (een reactie-, bezwaar- of betaaltermijn als datum JJJJ-MM-DD; leeg als er geen termijn in staat of als je het niet zeker weet), ' +
+              'text (de volledige tekst van de brief, letterlijk overgenomen), ' +
+              'note (één korte zin voor het klantarchief: waar de brief over gaat en wat het kantoor ermee moet, bijv. "Bevestiging ontvangst btw-aangifte Q3, alleen bewaren"). ' +
+              'Laat een veld leeg ("") als het er niet in staat. Verzin niets.',
+          },
+        ],
+      },
+    ],
+  });
+  const p = response.parsed_output;
+  if (!p) return empty;
+  const date = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
+  return { ...p, letterDate: date(p.letterDate), deadline: date(p.deadline) };
+}
+
+/* ---------- ticket inspreken ---------- */
+
+const SpokenTicketSchema = z.object({
+  customerId: z.string(),
+  subject: z.string(),
+  message: z.string(),
+  dueDate: z.string(),
+  assigneeId: z.string(),
+  priority: z.enum(['hoog', 'normaal', 'laag']),
+});
+export type SpokenTicket = z.infer<typeof SpokenTicketSchema>;
+
+export interface SpokenTicketInput {
+  transcript: string;
+  customers: { id: string; name: string }[];
+  members: { id: string; name: string }[];
+  /** Vandaag, JJJJ-MM-DD, om "vrijdag" of "volgende week" uit te rekenen. */
+  today: string;
+}
+
+/** Haalt klant, onderwerp, termijn en medewerker uit een ingesproken opdracht. */
+export async function parseSpokenTicket(input: SpokenTicketInput): Promise<SpokenTicket> {
+  const empty: SpokenTicket = { customerId: '', subject: input.transcript.slice(0, 80), message: input.transcript, dueDate: '', assigneeId: '', priority: 'normaal' };
+  if (!aiEnabled()) return empty;
+  const response = await client().messages.parse({
+    model: MODEL,
+    max_tokens: 1000,
+    output_config: { effort: 'low', format: zodOutputFormat(SpokenTicketSchema) },
+    messages: [
+      {
+        role: 'user',
+        content:
+          `Een medewerker van een administratiekantoor spreekt een nieuw ticket in. Haal er de gegevens uit.\n` +
+          `Vandaag is ${input.today}. dueDate als JJJJ-MM-DD (reken "vrijdag" of "volgende week" uit; leeg als er geen termijn is genoemd).\n` +
+          `customerId: kies uit de lijst de klant die is genoemd (ook bij een spel- of spraakfout); leeg als er geen duidelijke match is. Verzin geen klant.\n` +
+          `assigneeId: kies uit de lijst de medewerker aan wie het ticket moet; leeg als niemand is genoemd.\n` +
+          `subject: kort onderwerp (maximaal 8 woorden). message: de opdracht netjes uitgeschreven, zonder iets toe te voegen. priority: hoog alleen als dat is gezegd of er een dringende termijn is, anders normaal.\n\n` +
+          `Klanten:\n${input.customers.map((c) => `${c.id} = ${c.name}`).join('\n') || '(geen)'}\n\nMedewerkers:\n${input.members.map((m) => `${m.id} = ${m.name}`).join('\n') || '(geen)'}\n\n` +
+          `Ingesproken tekst:\n${input.transcript.slice(0, 4000)}`,
+      },
+    ],
+  });
+  const p = response.parsed_output;
+  if (!p) return empty;
+  // alleen ids uit de lijsten toestaan
+  return {
+    ...p,
+    customerId: input.customers.some((c) => c.id === p.customerId) ? p.customerId : '',
+    assigneeId: input.members.some((m) => m.id === p.assigneeId) ? p.assigneeId : '',
+    dueDate: /^\d{4}-\d{2}-\d{2}$/.test(p.dueDate) ? p.dueDate : '',
+  };
+}
+
 /* ---------- demo-modus ---------- */
 
 const DEMO_ASSESSMENT: Assessment = {

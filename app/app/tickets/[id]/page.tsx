@@ -8,6 +8,8 @@ import type { Ticket, TicketStatus } from '../../lib/types';
 import TicketDocs, { DocMenu } from '../../components/TicketDocs';
 import TimeTracker from '../../components/TimeTracker';
 import CloseTicket from '../../components/CloseTicket';
+import ReplyBox from '../../components/ReplyBox';
+import ArchiveFile from '../../components/ArchiveFile';
 import Checklist from '../../components/Checklist';
 import CustomerPicker from '../../components/CustomerPicker';
 import FileLink from '../../components/FileLink';
@@ -114,15 +116,29 @@ export default function TicketDetail() {
           <p className="tk-file">
             <span>📄 {ticket.attachment.name}</span>
             <FileLink file={ticket.attachment} label={t('Bekijken')} />
+            <ArchiveFile ticket={ticket} file={ticket.attachment} />
           </p>
         )}
         {(ticket.files ?? []).map((f) => (
           <p key={f.name} className="tk-file">
             <span>📄 {f.name}</span>
             <FileLink file={f} label={t('Bekijken')} />
+            <ArchiveFile ticket={ticket} file={f} />
           </p>
         ))}
       </section>
+
+      {(ticket.postIds ?? []).map((pid) => ws.post?.find((x) => x.id === pid)).filter((x) => x !== undefined).map((x) => (
+        <section key={x.id} className="tk-card">
+          <p className="tk-file">
+            <span>
+              ✉️ <Link href={`/app/secretariaat/${x.id}`}>{x.subject || x.file.name}</Link>
+              <span className="tk-muted"> · {[x.sender, x.reference, x.letterDate && formatDate(x.letterDate)].filter(Boolean).join(' · ')}</span>
+            </span>
+            <FileLink file={x.file} label={t('Bekijken')} />
+          </p>
+        </section>
+      ))}
 
       {closed && ticket.closingMessage && (
         <section className="tk-card">
@@ -144,6 +160,8 @@ export default function TicketDetail() {
           <p className="tk-note">{t('Versturen per e-mail volgt zodra het domein is gekoppeld. Tot die tijd kun je het bericht kopiëren.')}</p>
         </section>
       )}
+
+      {!closed && <ReplyBox ticket={ticket} />}
 
       {/* 3. drie knoppen: dit kun je met dit ticket doen */}
       {!closed && (

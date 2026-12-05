@@ -8,6 +8,7 @@ import QueueRow from './components/QueueRow';
 import { byUrgency } from './lib/urgency';
 import type { Ticket } from './lib/types';
 import { StartCard } from './components/ui';
+import VoiceTicket from './components/VoiceTicket';
 
 /** Dashboard: in één oogopslag wat nieuw is, wat urgent is, jouw werk en met welke klanten we bezig zijn. */
 export default function Dashboard() {
@@ -52,15 +53,18 @@ export default function Dashboard() {
     <>
       <h1 className="tk-greet">{t('Goedemorgen, {name}', { name: me.name.split(' ')[0] })}</h1>
 
-      <div className="tk-tiles main">
-        <button className={view === 'mine' ? 'tk-tile active' : 'tk-tile'} onClick={() => setView('mine')}>
-          <span className="tk-tile-n">{open.filter((x) => x.assigneeId === me.id).length}</span>
-          <span className="tk-tile-l">{t('Mijn tickets')}</span>
-        </button>
-        <button className={view === 'open' ? 'tk-tile active' : 'tk-tile'} onClick={() => setView('open')}>
-          <span className="tk-tile-n">{unassigned.length}</span>
-          <span className="tk-tile-l">{t('Open tickets')}</span>
-        </button>
+      <div className="tk-voice">
+        <div className="tk-tiles main">
+          <button className={view === 'mine' ? 'tk-tile active' : 'tk-tile'} onClick={() => setView('mine')}>
+            <span className="tk-tile-n">{open.filter((x) => x.assigneeId === me.id).length}</span>
+            <span className="tk-tile-l">{t('Mijn tickets')}</span>
+          </button>
+          <button className={view === 'open' ? 'tk-tile active' : 'tk-tile'} onClick={() => setView('open')}>
+            <span className="tk-tile-n">{unassigned.length}</span>
+            <span className="tk-tile-l">{t('Open tickets')}</span>
+          </button>
+        </div>
+        <VoiceTicket />
       </div>
 
       {isOwner && team.length > 0 && (

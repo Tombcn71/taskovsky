@@ -16,8 +16,8 @@ import { byUrgency } from '../../lib/urgency';
 import { useConfirm, useToast } from '../../components/feedback';
 import { token } from '../../lib/tickets';
 import { Done, Empty, Modal, PageHead, StartCard, StatusPill, formatDate } from '../../components/ui';
-
-type Tab = 'werk' | 'documenten' | 'overeenkomsten' | 'gegevens';
+import { COUNTRIES, countryOf } from '@/lib/vat';
+type Tab = 'werk' | 'documenten' | 'overeenkomsten' | 'post' | 'gegevens';
 
 export default function Klantkaart() {
   const { id } = useParams<{ id: string }>();
@@ -41,6 +41,7 @@ export default function Klantkaart() {
   const tasks = ws.tasks.filter((x) => customerFor(x)?.id === id);
   const docs = ws.docs.filter((d) => customerFor(d)?.id === id);
   const agreements = ws.agreements.filter((a) => a.customerId === id);
+  const posts = (ws.post ?? []).filter((x) => x.customerId === id);
   // arbeidsovereenkomsten alleen voor wie daar rechten voor heeft (voorlopig: de eigenaar)
   const visible = (g: AgreementGroup) =>
     agreements
@@ -134,7 +135,7 @@ export default function Klantkaart() {
       />
 
       <div className="tk-tabs">
-        {(['werk', 'documenten', 'overeenkomsten', 'gegevens'] as Tab[]).map((x) => (
+        {(['werk', 'documenten', 'overeenkomsten', 'post', 'gegevens'] as Tab[]).map((x) => (
           <button key={x} className={tab === x ? 'active' : ''} onClick={() => setTab(x)}>
             {x === 'werk'
               ? t('Werk ({n})', { n: projects.length })
@@ -142,7 +143,9 @@ export default function Klantkaart() {
                 ? t('Documenten ({n})', { n: docs.length })
                 : x === 'overeenkomsten'
                   ? t('Overeenkomsten ({n})', { n: agreements.length })
-                  : t('Gegevens')}
+                  : x === 'post'
+                    ? t('Post ({n})', { n: posts.length })
+                    : t('Gegevens')}
           </button>
         ))}
       </div>
@@ -254,6 +257,26 @@ export default function Klantkaart() {
         </section>
       )}
 
+      {tab === 'post' && (
+        <section className="tk-card">
+          {posts.length === 0 ? (
+            <Empty>{t('Nog geen post van deze klant.')}</Empty>
+          ) : (
+            <ul className="tk-list">
+              {posts.map((x) => (
+                <li key={x.id}>
+                  <Link href={`/app/secretariaat/${x.id}`}>
+                    <strong>{x.subject || x.file.name}</strong>
+                    <small>{[x.sender, x.reference, x.letterDate && formatDate(x.letterDate)].filter(Boolean).join(' · ')}</small>
+                  </Link>
+                  {x.status === 'ticket' ? <span className="tk-pill s-bezig">{t('Ticket')}</span> : x.status === 'gearchiveerd' ? <span className="tk-pill s-klaar">{t('Gearchiveerd')}</span> : <span className="tk-pill s-open">{t('Nieuw')}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
       {tab === 'overeenkomsten' && (
         <>
           <div className="tk-filters">
@@ -299,12 +322,26 @@ export default function Klantkaart() {
             <dd>{c.phone || '—'}</dd>
             <dt>{t('Adres')}</dt>
             <dd>{[c.address, `${c.postcode} ${c.city}`.trim()].filter(Boolean).join(', ') || '—'}</dd>
-            <dt>{t(c.kind === 'bedrijf' ? 'KvK-nummer' : 'BSN')}</dt>
-            <dd>{(c.kind === 'bedrijf' ? c.kvk : c.bsn) || '—'}</dd>
             {c.kind === 'bedrijf' && (
               <>
-                <dt>{t('Btw-nummer')}</dt>
-                <dd>{c.btw || '—'}</dd>
+                <dt>{t('KvK-nummer')}</dt>
+                <dd>{c.kvk || '—'}</dd>
+              </>
+            )}
+            <dt>{t('Land')}</dt>
+            <dd>{t(COUNTRIES.find((x) => x.code === countryOf(c.country))?.name ?? 'Nederland')}</dd>
+            <dt>{t('Btw-identificatienummer')}</dt>
+            <dd>{c.vatIdentificationNumber || '—'}</dd>
+            {ws.taxIdsVisible !== false && c.kind === 'bedrijf' && countryOf(c.country) === 'NL' && (
+              <>
+                <dt>{t('Omzetbelastingnummer')}</dt>
+                <dd>{c.vatTaxNumber || '—'}</dd>
+              </>
+            )}
+            {ws.taxIdsVisible !== false && c.kind === 'particulier' && (
+              <>
+                <dt>{t('BSN')}</dt>
+                <dd>{c.bsn || '—'}</dd>
               </>
             )}
             <dt>{t('Voorkeurstaal')}</dt>

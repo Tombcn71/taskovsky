@@ -98,7 +98,12 @@ export interface Customer {
   city: string;
   kvk: string;
   bsn: string;
-  btw: string;
+  /** Btw-identificatienummer (facturen en klanten/leveranciers). */
+  vatIdentificationNumber: string;
+  /** Omzetbelastingnummer (btw-aangifte); bij een eenmanszaak staat daar het BSN in. */
+  vatTaxNumber?: string;
+  /** Land voor de controle van de nummers (leeg = Nederland). */
+  country?: 'NL' | 'PL';
   language: CustomerLang;
   notes: string;
   /** Vaste link naar het klantportaal. */
@@ -175,6 +180,32 @@ export interface Agreement {
   employee?: string;
   /** Uit een geaccepteerde offerte. */
   quoteId?: string;
+}
+
+/** Binnengekomen brief (post): bewaard in het klantarchief, met of zonder ticket. */
+export interface PostItem {
+  id: string;
+  spaceId: string;
+  /** nieuw = in de postinbox, wacht op beoordeling */
+  status: 'nieuw' | 'gearchiveerd' | 'ticket';
+  /** Het originele bestand (scan, foto of pdf). */
+  file: Attachment;
+  sender: string;
+  /** Briefdatum, JJJJ-MM-DD. */
+  letterDate: string;
+  reference: string;
+  /** "Betreft". */
+  subject: string;
+  /** Reactie- of bezwaartermijn, JJJJ-MM-DD (leeg = geen). */
+  deadline: string;
+  /** Uitgelezen tekst (OCR), doorzoekbaar. */
+  text: string;
+  customerId?: string;
+  /** Korte notitie: waar gaat de brief over en waarvoor bewaren of volgen we hem. */
+  note: string;
+  ticketId?: string;
+  createdAt: string;
+  createdBy: string;
 }
 
 export type TaskStatus = 'todo' | 'bezig' | 'klaar';
@@ -283,6 +314,8 @@ export interface Ticket {
   newCustomer?: boolean;
   emailIds?: string[];
   messageIds?: string[];
+  /** Binnengekomen brieven (uit het Secretariaat) die bij dit ticket horen. */
+  postIds?: string[];
 }
 
 export interface ChecklistItem {
@@ -393,6 +426,10 @@ export interface LogEntry {
 
 export interface Workspace {
   orgName: string;
+  /** Mag de ingelogde gebruiker het BSN en het omzetbelastingnummer zien? (leeg = ja) */
+  taxIdsVisible?: boolean;
+  /** Instelling van de eigenaar: ook medewerkers mogen ze zien. */
+  staffSeesTaxIds?: boolean;
   currentUserId: string;
   spaces: Space[];
   currentSpaceId: string;
@@ -406,5 +443,7 @@ export interface Workspace {
   agreements: Agreement[];
   timeEntries: TimeEntry[];
   quotes: Quote[];
+  /** Post van het Secretariaat (leeg bij oudere kantoren). */
+  post?: PostItem[];
   log: LogEntry[];
 }
