@@ -6,7 +6,10 @@ import { useWorkspace } from '../lib/store';
 import { useToast } from '../components/feedback';
 import { Empty, PageHead, formatDate } from '../components/ui';
 import { readFile } from '../components/forms';
-import type { PostItem } from '../lib/types';
+import { shrinkImage } from '../lib/image';
+import type { Attachment, PostItem } from '../lib/types';
+import { uploadPresigned } from '@vercel/blob/client';
+const MAX_FILE = 20 * 1024 * 1024;
 import { t } from '../lib/i18n';
 
 const OK = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif'];
@@ -31,20 +34,45 @@ export default function Secretariaat() {
         toast(t('{name}: upload een pdf of afbeelding.', { name: f.name }), 'error');
         continue;
       }
-      if (f.size > 4 * 1024 * 1024) {
-        toast(t('{name}: bestand is groter dan 4 MB.', { name: f.name }), 'error');
+      if (f.size > MAX_FILE) {
+        toast(t('{name}: bestand is groter dan 20 MB.', { name: f.name }), 'error');
         continue;
       }
       setBusy((n) => n + 1);
       try {
-        const form = new FormData();
-        form.append('file', f);
-        const res = await fetch('/api/ai/post', { method: 'POST', body: form });
+        // 1. een pad in Blob (leeg = geen Blob, bijv. lokaal)
+        const pr = await fetch('/api/files/path', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: f.name }) });
+        const { pathname } = (await pr.json()) as { pathname?: string | null };
+        if (!pr.ok) throw new Error('fout');
+        let res: Response;
+        let file: Attachment;
+        if (pathname) {
+          // 2. het origineel gaat rechtstreeks vanuit de browser naar Blob, ook als het groter is dan 4,5 MB
+          await uploadPresigned(pathname, f, { access: 'private', handleUploadUrl: '/api/files/upload', contentType: f.type });
+          file = { name: f.name, mediaType: f.type, data: '' };
+          // 3. de AI leest: een foto als kleinere kopie (de AI leest maximaal 5 MB), een pdf uit Blob zelf
+          if (f.type === 'application/pdf') {
+            res = await fetch('/api/ai/post', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ blobPath: pathname, name: f.name, mediaType: f.type }) });
+          } else {
+            let copy = await shrinkImage(f);
+            if (copy.size > 4.4 * 1024 * 1024) copy = await shrinkImage(f, 1600, 0.7);
+            const form = new FormData();
+            form.append('file', copy);
+            form.append('blobPath', pathname);
+            res = await fetch('/api/ai/post', { method: 'POST', body: form });
+          }
+        } else {
+          // zonder Blob blijft het bestand in de gegevens (kleiner dan 4 MB)
+          const small = await shrinkImage(f);
+          if (small.size > 4 * 1024 * 1024) throw new Error(t('{name}: bestand is groter dan 4 MB. Maak een kleinere scan.', { name: f.name }));
+          const form = new FormData();
+          form.append('file', small);
+          res = await fetch('/api/ai/post', { method: 'POST', body: form });
+          file = await readFile(small);
+        }
         const data = (await res.json()) as { blobPath?: string; post?: Pick<PostItem, 'sender' | 'letterDate' | 'reference' | 'subject' | 'deadline' | 'text' | 'note'>; error?: string };
         if (!res.ok || !data.post) throw new Error(data.error || 'fout');
-        // het bestand staat in Blob; zonder Blob (lokaal) houden we het in de gegevens
-        const file = data.blobPath ? { name: f.name, mediaType: f.type, data: '' } : await readFile(f);
-        const item: PostItem = { id: uid(), spaceId: space.id, status: 'nieuw', file, blobPath: data.blobPath, ...data.post, createdAt: new Date().toISOString(), createdBy: me.id };
+        const item: PostItem = { id: uid(), spaceId: space.id, status: 'nieuw', file, blobPath: pathname ?? data.blobPath, ...data.post, createdAt: new Date().toISOString(), createdBy: me.id };
         update((w) => ({ ...w, post: [item, ...(w.post ?? [])] }), `Post ontvangen: ${item.subject || file.name}`);
       } catch (e) {
         toast(e instanceof Error && e.message !== 'fout' ? e.message : t('{name}: de brief kon niet worden gelezen.', { name: f.name }), 'error');

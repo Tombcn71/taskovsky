@@ -7,10 +7,20 @@ export const blobEnabled = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN || pr
 
 const safe = (name: string) => name.normalize('NFD').replace(/[^\w.\-]+/g, '_').slice(-80) || 'bestand';
 
+/** Het pad voor een nieuw bestand van dit kantoor; de browser uploadt daar rechtstreeks naartoe. */
+export const newPath = (tenant: string, folder: string, name: string) => `${tenant}/${folder}/${uid()}-${safe(name)}`;
+
 /** Bewaart een bestand onder de map van het kantoor en geeft het pad terug. */
 export async function saveFile(tenant: string, folder: string, name: string, body: Buffer, contentType: string) {
   const res = await put(`${tenant}/${folder}/${uid()}-${safe(name)}`, body, { access: 'private', contentType, addRandomSuffix: true });
   return res.pathname;
+}
+
+/** Leest een bewaard bestand helemaal in (voor de AI). */
+export async function readBytes(tenant: string, pathname: string) {
+  const f = await readFile(tenant, pathname);
+  if (!f) return null;
+  return { bytes: Buffer.from(await new Response(f.stream).arrayBuffer()), mediaType: f.blob.contentType };
 }
 
 /** Leest een bestand, alleen uit de map van het eigen kantoor. */
