@@ -6,6 +6,7 @@ import 'server-only';
 import { and, desc, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
 import type { PgTable } from 'drizzle-orm/pg-core';
+import { removeFiles } from '@/lib/blob';
 import { db, activity, agreements, postItems, quotes, timeEntries, customers, documents, letters, members, projects, spaceMembers, spaces, tasks, templates, tickets, workspaces } from './index';
 import type { Changes } from './changes';
 import { PLANS, TRIAL_DAYS } from '../plans';
@@ -145,6 +146,7 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
       spaceId: x.spaceId,
       status: x.status as 'nieuw' | 'gearchiveerd' | 'ticket',
       file: { name: x.fileName ?? '', mediaType: x.fileType ?? '', data: x.fileData ?? '' },
+      blobPath: x.blobPath ?? undefined,
       sender: x.sender,
       letterDate: x.letterDate,
       reference: x.reference,
@@ -350,12 +352,16 @@ export async function applyChanges(tenant: string, c: Changes, canSeeTax = true)
   }
 
   if (c.post) {
-    if (c.post.delete.length) stmts.push(db.delete(postItems).where(and(eq(postItems.orgId, tenant), inArray(postItems.id, c.post.delete))));
+    if (c.post.delete.length) {
+      const gone = await db.select({ p: postItems.blobPath }).from(postItems).where(and(eq(postItems.orgId, tenant), inArray(postItems.id, c.post.delete)));
+      await removeFiles(tenant, gone.map((x) => x.p).filter((p): p is string => Boolean(p)));
+      stmts.push(db.delete(postItems).where(and(eq(postItems.orgId, tenant), inArray(postItems.id, c.post.delete))));
+    }
     if (c.post.upsert.length)
       stmts.push(
         upsert(
           postItems,
-          c.post.upsert.map(({ file, ...x }) => ({ ...org, ...x, customerId: x.customerId ?? null, ticketId: x.ticketId ?? null, fileName: file.name, fileType: file.mediaType, fileData: file.data })),
+          c.post.upsert.map(({ file, ...x }) => ({ ...org, ...x, customerId: x.customerId ?? null, ticketId: x.ticketId ?? null, blobPath: x.blobPath ?? null, fileName: file.name, fileType: file.mediaType, fileData: file.data || null })),
         ),
       );
   }

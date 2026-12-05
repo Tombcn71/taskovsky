@@ -188,8 +188,9 @@ export interface PostItem {
   spaceId: string;
   /** nieuw = in de postinbox, wacht op beoordeling */
   status: 'nieuw' | 'gearchiveerd' | 'ticket';
-  /** Het originele bestand (scan, foto of pdf). */
+  /** Het originele bestand (scan, foto of pdf). Met blobPath is data leeg en staat het bestand in Vercel Blob. */
   file: Attachment;
+  blobPath?: string;
   sender: string;
   /** Briefdatum, JJJJ-MM-DD. */
   letterDate: string;

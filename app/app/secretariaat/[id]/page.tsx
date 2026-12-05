@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useWorkspace } from '../../lib/store';
 import { useConfirm, useToast } from '../../components/feedback';
-import FileLink from '../../components/FileLink';
+import PostFileLink from '../../components/PostFileLink';
 import { Empty, formatDate } from '../../components/ui';
 import type { PostItem, Ticket } from '../../lib/types';
 import { t } from '../../lib/i18n';
@@ -111,7 +111,7 @@ export default function PostDetail() {
           </p>
         </div>
         <div className="tk-actions">
-          <FileLink file={item.file} label={t('Origineel bekijken')} />
+          <PostFileLink item={item} label={t('Origineel bekijken')} />
         </div>
       </header>
 

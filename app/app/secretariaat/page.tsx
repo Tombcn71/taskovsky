@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useWorkspace } from '../lib/store';
 import { useToast } from '../components/feedback';
 import { Empty, PageHead, formatDate } from '../components/ui';
-import { MAX_UPLOAD, readFile } from '../components/forms';
+import { readFile } from '../components/forms';
 import type { PostItem } from '../lib/types';
 import { t } from '../lib/i18n';
 
@@ -31,17 +31,20 @@ export default function Secretariaat() {
         toast(t('{name}: upload een pdf of afbeelding.', { name: f.name }), 'error');
         continue;
       }
-      if (f.size > MAX_UPLOAD) {
-        toast(t('{name}: bestand is groter dan 3 MB.', { name: f.name }), 'error');
+      if (f.size > 4 * 1024 * 1024) {
+        toast(t('{name}: bestand is groter dan 4 MB.', { name: f.name }), 'error');
         continue;
       }
       setBusy((n) => n + 1);
       try {
-        const file = await readFile(f);
-        const res = await fetch('/api/ai/post', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mediaType: file.mediaType, data: file.data, name: file.name }) });
-        const data = (await res.json()) as { post?: Pick<PostItem, 'sender' | 'letterDate' | 'reference' | 'subject' | 'deadline' | 'text' | 'note'>; error?: string };
+        const form = new FormData();
+        form.append('file', f);
+        const res = await fetch('/api/ai/post', { method: 'POST', body: form });
+        const data = (await res.json()) as { blobPath?: string; post?: Pick<PostItem, 'sender' | 'letterDate' | 'reference' | 'subject' | 'deadline' | 'text' | 'note'>; error?: string };
         if (!res.ok || !data.post) throw new Error(data.error || 'fout');
-        const item: PostItem = { id: uid(), spaceId: space.id, status: 'nieuw', file, ...data.post, createdAt: new Date().toISOString(), createdBy: me.id };
+        // het bestand staat in Blob; zonder Blob (lokaal) houden we het in de gegevens
+        const file = data.blobPath ? { name: f.name, mediaType: f.type, data: '' } : await readFile(f);
+        const item: PostItem = { id: uid(), spaceId: space.id, status: 'nieuw', file, blobPath: data.blobPath, ...data.post, createdAt: new Date().toISOString(), createdBy: me.id };
         update((w) => ({ ...w, post: [item, ...(w.post ?? [])] }), `Post ontvangen: ${item.subject || file.name}`);
       } catch (e) {
         toast(e instanceof Error && e.message !== 'fout' ? e.message : t('{name}: de brief kon niet worden gelezen.', { name: f.name }), 'error');

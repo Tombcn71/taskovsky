@@ -168,6 +168,8 @@ export const postItems = pgTable(
     fileName: text('file_name'),
     fileType: text('file_type'),
     fileData: text('file_data'),
+    // pad in Vercel Blob (leeg = het bestand staat nog in fileData)
+    blobPath: text('blob_path'),
     sender: text('sender').notNull().default(''),
     letterDate: text('letter_date').notNull().default(''),
     reference: text('reference').notNull().default(''),

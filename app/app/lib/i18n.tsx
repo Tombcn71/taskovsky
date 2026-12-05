@@ -358,6 +358,8 @@ const PL: Record<string, string> = {
   'Aan mij toewijzen': 'Przypisz do mnie',
   'Alles selecteren': 'Zaznacz wszystko',
   Antwoorden: 'Odpowiedz',
+  'Het bestand kon niet worden geopend.': 'Nie udało się otworzyć pliku.',
+  '{name}: bestand is groter dan 4 MB.': '{name}: plik jest większy niż 4 MB.',
   'Koppel dit ticket eerst aan een klant.': 'Najpierw powiąż to zgłoszenie z klientem.',
   'Bewaard in het klantarchief': 'Zapisano w archiwum klienta',
   'Bewaren in klantarchief': 'Zachowaj w archiwum klienta',

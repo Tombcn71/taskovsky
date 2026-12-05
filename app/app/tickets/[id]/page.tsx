@@ -10,6 +10,7 @@ import TimeTracker from '../../components/TimeTracker';
 import CloseTicket from '../../components/CloseTicket';
 import ReplyBox from '../../components/ReplyBox';
 import ArchiveFile from '../../components/ArchiveFile';
+import PostFileLink from '../../components/PostFileLink';
 import Checklist from '../../components/Checklist';
 import CustomerPicker from '../../components/CustomerPicker';
 import FileLink from '../../components/FileLink';
@@ -135,7 +136,7 @@ export default function TicketDetail() {
               ✉️ <Link href={`/app/secretariaat/${x.id}`}>{x.subject || x.file.name}</Link>
               <span className="tk-muted"> · {[x.sender, x.reference, x.letterDate && formatDate(x.letterDate)].filter(Boolean).join(' · ')}</span>
             </span>
-            <FileLink file={x.file} label={t('Bekijken')} />
+            <PostFileLink item={x} label={t('Bekijken')} />
           </p>
         </section>
       ))}

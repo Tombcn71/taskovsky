@@ -1,0 +1,1 @@
+ALTER TABLE "post_items" ADD COLUMN "blob_path" text;
