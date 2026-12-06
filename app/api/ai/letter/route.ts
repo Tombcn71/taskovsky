@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getTenant } from '@/lib/tenant';
 import { aiAllowed } from '@/lib/billing';
+import { trackerFor } from '@/lib/ai-usage';
 import { CLERK_ON } from '@/lib/clerk-config';
 import { draftLetter, type LetterInput } from '@/lib/ai';
 
@@ -19,7 +20,7 @@ export async function POST(req: Request) {
     if (!input?.client?.name || !input.templateName) {
       return NextResponse.json({ error: 'Klant en sjabloon zijn verplicht.' }, { status: 400 });
     }
-    const result = await draftLetter(input);
+    const result = await draftLetter(input, trackerFor(tenant, 'brief'));
     return NextResponse.json(result);
   } catch (e) {
     console.error(e);

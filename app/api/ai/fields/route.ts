@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { extractFields, type FieldQuery } from '@/lib/ai';
 import { getTenant } from '@/lib/tenant';
 import { aiAllowed } from '@/lib/billing';
+import { trackerFor } from '@/lib/ai-usage';
 import { CLERK_ON } from '@/lib/clerk-config';
 
 export const runtime = 'nodejs';
@@ -19,7 +20,7 @@ export async function POST(req: Request) {
   try {
     const { mediaType, data, fields } = (await req.json()) as { mediaType: string; data: string; fields: FieldQuery[] };
     if (!TYPES.includes(mediaType) || !data || !fields?.length) return NextResponse.json({ error: 'Ongeldig document of geen velden.' }, { status: 400 });
-    return NextResponse.json({ fields: await extractFields({ mediaType, data }, fields.slice(0, 40)) });
+    return NextResponse.json({ fields: await extractFields({ mediaType, data }, fields.slice(0, 40), trackerFor(tenant, 'velden')) });
   } catch (e) {
     console.error(e);
     return NextResponse.json({ error: 'De velden konden niet worden uitgelezen.' }, { status: 500 });

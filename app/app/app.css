@@ -939,3 +939,12 @@
 .tk-post-doc { width: 100%; height: 80vh; border: 1px solid var(--line); border-radius: var(--r-card); background: #fff; }
 .tk-post-img { height: auto; max-height: 80vh; object-fit: contain; }
 @media (max-width: 900px) { .tk-post-split { grid-template-columns: minmax(0, 1fr); } .tk-post-side { position: static; } .tk-post-doc { height: 60vh; } }
+
+/* AI-gebruik voor de eigenaar */
+.tk-aiusage { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+.tk-aiusage h2, .tk-aiusage h3 { margin: 0; }
+.tk-aiusage-total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 18px; }
+.tk-aiusage .tk-table { width: 100%; border-collapse: collapse; }
+.tk-aiusage .tk-table th { text-align: left; color: var(--muted); font-weight: 600; font-size: 13px; padding: 6px 8px; }
+.tk-aiusage .tk-table td { padding: 8px; border-top: 1px solid var(--line); }
+.tk-aiusage .tk-table td:not(:first-child), .tk-aiusage .tk-table th:not(:first-child) { text-align: right; width: 140px; }

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getTenant } from '@/lib/tenant';
-import { aiAllowed } from '@/lib/billing';
+import { aiActive } from '@/lib/billing';
+import { trackerFor } from '@/lib/ai-usage';
 import { CLERK_ON } from '@/lib/clerk-config';
 import { readPost } from '@/lib/ai';
 import { blobEnabled, readBytes, saveFile } from '@/lib/blob';
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
   const tenant = CLERK_ON ? await getTenant() : null;
   if (CLERK_ON && !tenant) return NextResponse.json({ error: 'Niet ingelogd' }, { status: 401 });
   if (tenant) {
-    const blocked = await aiAllowed(tenant.tenant, tenant.userId);
+    const blocked = await aiActive(tenant.tenant, tenant.userId);
     if (blocked) return NextResponse.json({ error: blocked }, { status: 402 });
   }
   try {
@@ -63,7 +64,7 @@ export async function POST(req: Request) {
     if (!ALLOWED.includes(mediaType) || !bytes || bytes.length === 0) return NextResponse.json({ error: 'Upload een pdf of afbeelding.' }, { status: 400 });
     if (store && bytes.length > MAX_BODY) return NextResponse.json({ error: 'Het bestand is te groot.' }, { status: 413 });
     if (mediaType !== 'application/pdf' && bytes.length > MAX_AI) return NextResponse.json({ error: 'De foto is te groot om te lezen. Maak hem kleiner.' }, { status: 413 });
-    const post = await readPost({ mediaType, data: bytes.toString('base64') }, name);
+    const post = await readPost({ mediaType, data: bytes.toString('base64') }, name, trackerFor(tenant, 'post'));
     if (store && tenant && blobEnabled()) blobPath = await saveFile(tenant.tenant, 'post', name, bytes, mediaType);
     return NextResponse.json({ post, blobPath });
   } catch (e) {

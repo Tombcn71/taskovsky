@@ -87,6 +87,13 @@ export async function aiAllowed(tenant: string, clerkUserId: string): Promise<st
   return null;
 }
 
+/** Voor de AI-functies die niet meetellen voor de documentlimiet: alleen controleren of het abonnement actief is. */
+export async function aiActive(tenant: string, clerkUserId: string): Promise<string | null> {
+  const b = await getBilling(tenant, clerkUserId);
+  if (!b) return null;
+  return b.active ? null : 'Je proefperiode of abonnement is afgelopen. Kies een pakket onder Abonnement.';
+}
+
 /** Start de betaling voor een pakket; geeft de betaalpagina van Mollie terug. */
 export async function startCheckout(tenant: string, clerkUserId: string, email: string, plan: PlanId, interval: Interval, origin: string) {
   if (!(await isOwner(tenant, clerkUserId))) throw new Error('Alleen de eigenaar kan het abonnement wijzigen.');

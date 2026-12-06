@@ -7,6 +7,7 @@ import { dateLocale, t } from '../lib/i18n';
 import { useBilling } from '../components/billing';
 import { useConfirm, useToast } from '../components/feedback';
 import { Dots, PageHead } from '../components/ui';
+import AiUsageCard from '../components/AiUsageCard';
 
 const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long', year: 'numeric' }) : '—');
 const eur = (n: number) => `€ ${n.toLocaleString(dateLocale())}`;
@@ -87,6 +88,7 @@ export default function Abonnement() {
   return (
     <>
       <PageHead title={t('Abonnement')} sub={ws.orgName} />
+      <AiUsageCard />
 
       <section className={`tk-card tk-billing-status s-${billing.status}`}>
         <p className="tk-billing-text">{statusText}</p>

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useWorkspace } from '../../lib/store';
 import type { Ticket, TicketStatus } from '../../lib/types';
@@ -14,7 +14,8 @@ import PostFileLink from '../../components/PostFileLink';
 import Checklist from '../../components/Checklist';
 import CustomerPicker from '../../components/CustomerPicker';
 import FileLink from '../../components/FileLink';
-import { useToast } from '../../components/feedback';
+import { useConfirm, useToast } from '../../components/feedback';
+import { removeTicket } from '../../lib/ticketdelete';
 import { Empty, formatDate, ticketLabel } from '../../components/ui';
 import { closeBlock } from '../../lib/time';
 import { TICKET_TYPES, ticketType } from '../../lib/tickets';
@@ -22,8 +23,10 @@ import { t } from '../../lib/i18n';
 
 export default function TicketDetail() {
   const { id } = useParams<{ id: string }>();
-  const { ws, update, memberName, customerFor } = useWorkspace();
+  const { ws, update, memberName, customerFor, isOwner } = useWorkspace();
   const toast = useToast();
+  const confirm = useConfirm();
+  const router = useRouter();
   const [closing, setClosing] = useState(false);
   const [panel, setPanel] = useState<'' | 'opvragen' | 'tijd'>('');
   const [doneText, setDoneText] = useState('');
@@ -42,6 +45,13 @@ export default function TicketDetail() {
   const closed = ticket.status === 'afgehandeld';
   const hasTime = (ws.timeEntries ?? []).some((e) => e.ticketId === ticket.id);
   const patch = (p: Partial<Ticket>, log?: string) => update((w) => ({ ...w, tickets: w.tickets.map((x) => (x.id === id ? { ...x, ...p } : x)) }), log);
+
+  async function remove() {
+    if (!(await confirm({ title: t('Ticket verwijderen'), text: t('"{subject}" en de bijbehorende tijdboekingen, taken en documenten worden verwijderd. Gekoppelde brieven blijven in het klantarchief. Dit kan niet ongedaan worden gemaakt.', { subject: ticket!.subject }), confirmLabel: t('Verwijderen'), danger: true }))) return;
+    update((w) => removeTicket(w, id), `Ticket verwijderd: ${ticket!.subject}`);
+    toast(t('Ticket verwijderd'));
+    router.push('/app/tickets');
+  }
 
   function startClose() {
     // sluiten kan alleen met geboekte tijd en zonder lopende timer
@@ -322,6 +332,14 @@ export default function TicketDetail() {
           )}
         </div>
       </details>
+
+      {isOwner && (
+        <div className="tk-actions">
+          <button className="tk-btn danger" onClick={remove}>
+            {t('Ticket verwijderen')}
+          </button>
+        </div>
+      )}
 
       <CloseTicket ticket={ticket} open={closing} onClose={() => setClosing(false)} />
     </div>

@@ -158,6 +158,21 @@ export const agreements = pgTable(
   (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('agreements_org_idx').on(t.orgId), index('agreements_customer_idx').on(t.customerId)],
 );
 
+/** Elke AI-aanroep, zodat de eigenaar ziet wat er wordt gebruikt. We meten, we begrenzen niet. */
+export const aiUsage = pgTable(
+  'ai_usage',
+  {
+    id: text('id').notNull(),
+    orgId: orgId(),
+    memberId: text('member_id'),
+    kind: text('kind').notNull(), // aanslag | brief | contract | velden | antwoord | ticket | post
+    inputTokens: integer('input_tokens').notNull().default(0),
+    outputTokens: integer('output_tokens').notNull().default(0),
+    at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('ai_usage_org_at_idx').on(t.orgId, t.at)],
+);
+
 /** Post van het Secretariaat: binnengekomen brieven met uitgelezen gegevens en tekst. */
 export const postItems = pgTable(
   'post_items',

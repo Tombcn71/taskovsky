@@ -30,6 +30,9 @@ const AssessmentSchema = z.object({
   uiterste_bezwaardatum: z.string(),
 });
 
+/** Meldt hoeveel tekst een AI-aanroep heeft verwerkt, voor de teller van de eigenaar. */
+export type Track = (usage: { input_tokens: number; output_tokens: number }) => void;
+
 export const aiEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY);
 
 const client = () => new Anthropic();
@@ -39,7 +42,7 @@ export interface DocumentInput {
   data: string; // base64
 }
 
-export async function extractAssessment(doc: DocumentInput): Promise<Assessment> {
+export async function extractAssessment(doc: DocumentInput, track?: Track): Promise<Assessment> {
   if (!aiEnabled()) return DEMO_ASSESSMENT;
 
   const fileBlock: Anthropic.ContentBlockParam =
@@ -73,6 +76,7 @@ export async function extractAssessment(doc: DocumentInput): Promise<Assessment>
       },
     ],
   });
+  track?.(response.usage);
 
   if (!response.parsed_output) throw new Error('Kon de gegevens niet uit het document halen.');
   return response.parsed_output;
@@ -110,7 +114,7 @@ export interface DraftResult {
   warnings: string[];
 }
 
-export async function draftLetter(input: LetterInput): Promise<DraftResult> {
+export async function draftLetter(input: LetterInput, track?: Track): Promise<DraftResult> {
   const { client: c, assessment: a } = input;
   const regeling = plan(a?.bedrag, a?.termijnen || input.extra.match(/(\d+)\s*termijn/i)?.[1], a?.eerste_termijn);
   if (!aiEnabled()) {
@@ -156,6 +160,7 @@ export async function draftLetter(input: LetterInput): Promise<DraftResult> {
       },
     ],
   });
+  track?.(response.usage);
 
   if (response.stop_reason === 'refusal') throw new Error('De AI kon deze brief niet opstellen.');
   const text = response.content
@@ -186,7 +191,7 @@ const REPLY_LANG: Record<string, string> = { pl: 'Pools', en: 'Engels', nl: 'Ned
 export const replyLanguage = (code?: string) => REPLY_LANG[code ?? ''] ?? 'Nederlands';
 
 /** Maakt van een korte, losse reactie een nette, formele mail aan de klant. */
-export async function polishReply(input: ReplyInput): Promise<string> {
+export async function polishReply(input: ReplyInput, track?: Track): Promise<string> {
   if (!aiEnabled()) return `Geachte ${input.customerName},\n\n${input.notes}\n\nMet vriendelijke groet,\n${input.senderName}\n${input.officeName}\n\n(Demo-modus: er is geen AI-key ingesteld.)`;
   const response = await client().messages.create({
     model: MODEL,
@@ -205,6 +210,7 @@ export async function polishReply(input: ReplyInput): Promise<string> {
       },
     ],
   });
+  track?.(response.usage);
   if (response.stop_reason === 'refusal') throw new Error('De AI kon dit antwoord niet opstellen.');
   const text = response.content
     .filter((b): b is Anthropic.TextBlock => b.type === 'text')
@@ -229,7 +235,7 @@ const PostSchema = z.object({
 export type PostRead = z.infer<typeof PostSchema>;
 
 /** Leest een gescande of gefotografeerde brief: afzender, datum, kenmerk, onderwerp, termijn en de volledige tekst (OCR). */
-export async function readPost(doc: DocumentInput, name: string): Promise<PostRead> {
+export async function readPost(doc: DocumentInput, name: string, track?: Track): Promise<PostRead> {
   const empty: PostRead = { sender: '', letterDate: '', reference: '', subject: name.replace(/\.[a-z0-9]+$/i, ''), deadline: '', text: '', note: '' };
   if (!aiEnabled()) return empty;
   const fileBlock: Anthropic.ContentBlockParam =
@@ -261,6 +267,7 @@ export async function readPost(doc: DocumentInput, name: string): Promise<PostRe
       },
     ],
   });
+  track?.(response.usage);
   const p = response.parsed_output;
   if (!p) return empty;
   const date = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
@@ -288,7 +295,7 @@ export interface SpokenTicketInput {
 }
 
 /** Haalt klant, onderwerp, termijn en medewerker uit een ingesproken opdracht. */
-export async function parseSpokenTicket(input: SpokenTicketInput): Promise<SpokenTicket> {
+export async function parseSpokenTicket(input: SpokenTicketInput, track?: Track): Promise<SpokenTicket> {
   const empty: SpokenTicket = { customerId: '', subject: input.transcript.slice(0, 80), message: input.transcript, dueDate: '', assigneeId: '', priority: 'normaal' };
   if (!aiEnabled()) return empty;
   const response = await client().messages.parse({
@@ -309,6 +316,7 @@ export async function parseSpokenTicket(input: SpokenTicketInput): Promise<Spoke
       },
     ],
   });
+  track?.(response.usage);
   const p = response.parsed_output;
   if (!p) return empty;
   // alleen ids uit de lijsten toestaan
@@ -385,7 +393,7 @@ function checkAmounts(text: string, allowed: number[]): string[] {
   return warnings;
 }
 
-export async function draftContract(input: ContractInput): Promise<DraftResult> {
+export async function draftContract(input: ContractInput, track?: Track): Promise<DraftResult> {
   const { company: c, fields: f, contractType } = input;
   const calc = contractCalc(contractType, f);
   const labels = Object.fromEntries(CONTRACT_FIELDS[contractType].map((x) => [x.key, x.label]));
@@ -420,6 +428,7 @@ export async function draftContract(input: ContractInput): Promise<DraftResult> 
       },
     ],
   });
+  track?.(response.usage);
 
   if (response.stop_reason === 'refusal') throw new Error('De AI kon dit contract niet opstellen.');
   const text = response.content
@@ -452,7 +461,7 @@ const FieldsSchema = z.object({
 });
 
 /** Per veld: de voorgestelde waarde, het paginanummer en het bronfragment. Leeg als het er niet staat. */
-export async function extractFields(doc: DocumentInput, fields: FieldQuery[]) {
+export async function extractFields(doc: DocumentInput, fields: FieldQuery[], track?: Track) {
   if (!aiEnabled()) return fields.map((f) => ({ id: f.id, value: '', page: 0, snippet: '' }));
   const fileBlock: Anthropic.ContentBlockParam =
     doc.mediaType === 'application/pdf'
@@ -480,6 +489,7 @@ export async function extractFields(doc: DocumentInput, fields: FieldQuery[]) {
       },
     ],
   });
+  track?.(response.usage);
   if (!response.parsed_output) throw new Error('Kon de velden niet uit het document halen.');
   return response.parsed_output.fields;
 }
