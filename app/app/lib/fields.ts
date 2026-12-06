@@ -9,6 +9,7 @@ export const CUSTOMER_KEYS: { key: string; label: string; get: (c: Customer) => 
   { key: 'plaats', label: 'Plaats', get: (c) => c.city },
   { key: 'kvk', label: 'KvK-nummer', get: (c) => c.kvk },
   { key: 'btw', label: 'Btw-nummer', get: (c) => c.vatIdentificationNumber ?? (c as unknown as { btw?: string }).btw ?? '' },
+  { key: 'iban', label: 'IBAN', get: (c) => c.iban ?? '' },
   { key: 'bsn', label: 'BSN', get: (c) => c.bsn },
   { key: 'email', label: 'E-mail', get: (c) => c.email },
   { key: 'telefoon', label: 'Telefoon', get: (c) => c.phone },

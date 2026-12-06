@@ -198,7 +198,8 @@ export function useWorkspace() {
   const me = all.members.find((m) => m.id === all.currentUserId)!;
   const isOwner = me?.role === 'eigenaar';
   const spaces = all.spaces.filter((s) => isOwner || s.memberIds.includes(me?.id ?? ''));
-  const space = spaces.find((s) => s.id === all.currentSpaceId) ?? spaces[0];
+  const active = spaces.filter((s) => !s.inactive);
+  const space = active.find((s) => s.id === all.currentSpaceId) ?? active[0] ?? spaces[0];
   // Projecten, taken en tickets van de gekozen space; team en sjablonen gelden voor alle spaces.
   const clients = all.clients.filter((c) => c.spaceId === space?.id);
   const ids = new Set(clients.map((c) => c.id));

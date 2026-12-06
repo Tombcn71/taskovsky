@@ -40,7 +40,7 @@ export default function SpaceTabs({ overview }: { overview: boolean }) {
       <div className="tk-spaces-wrap">
       {overview && <small className="tk-spaces-label">{t('Jouw spaces')}</small>}
       <nav className="tk-spaces" aria-label="Spaces">
-        {ws.spaces.map((s) => (
+        {ws.spaces.filter((s) => !s.inactive).map((s) => (
           <button key={s.id} className={s.id === space?.id ? 'active' : ''} onClick={() => open(s.id)}>
             {s.name}
           </button>

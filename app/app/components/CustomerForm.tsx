@@ -5,7 +5,7 @@ import { useWorkspace } from '../lib/store';
 import type { Customer } from '../lib/types';
 import { CUSTOMER_LANGS } from '../lib/customers';
 import { t } from '../lib/i18n';
-import { COUNTRIES, countryOf, vatIdError, vatTaxError, cleanVat } from '@/lib/vat';
+import { COUNTRIES, countryOf, vatIdError, vatTaxError, cleanVat, cleanIban, ibanError } from '@/lib/vat';
 import { useToast } from './feedback';
 
 const EMPTY: Omit<Customer, 'id' | 'spaceId'> = {
@@ -21,6 +21,7 @@ const EMPTY: Omit<Customer, 'id' | 'spaceId'> = {
   bsn: '',
   vatIdentificationNumber: '',
   vatTaxNumber: '',
+  iban: '',
   country: 'NL',
   language: 'pl',
   notes: '',
@@ -37,10 +38,10 @@ export default function CustomerForm({ initial, onDone }: { initial?: Customer; 
   function submit(e: FormEvent) {
     e.preventDefault();
     const country = countryOf(c.country);
-    const problem = vatIdError(country, c.vatIdentificationNumber) ?? (seeTax ? vatTaxError(country, c.vatTaxNumber ?? '') : null);
+    const problem = ibanError(c.iban ?? '') ?? vatIdError(country, c.vatIdentificationNumber) ?? (seeTax ? vatTaxError(country, c.vatTaxNumber ?? '') : null);
     if (problem) return toast(t(problem), 'error');
     const id = initial?.id ?? uid();
-    const row: Customer = { ...c, vatIdentificationNumber: cleanVat(c.vatIdentificationNumber), vatTaxNumber: cleanVat(c.vatTaxNumber ?? ''), country, id, spaceId: initial?.spaceId ?? space?.id ?? '' };
+    const row: Customer = { ...c, vatIdentificationNumber: cleanVat(c.vatIdentificationNumber), vatTaxNumber: cleanVat(c.vatTaxNumber ?? ''), iban: cleanIban(c.iban ?? ''), country, id, spaceId: initial?.spaceId ?? space?.id ?? '' };
     update(
       (w) => ({ ...w, customers: initial ? (w.customers ?? []).map((x) => (x.id === id ? row : x)) : [...(w.customers ?? []), row] }),
       `${initial ? 'Klant bijgewerkt' : 'Klant toegevoegd'}: ${row.name}`,
@@ -112,6 +113,10 @@ export default function CustomerForm({ initial, onDone }: { initial?: Customer; 
             <input value={c.kvk} onChange={set('kvk')} inputMode="numeric" />
           </label>
         )}
+        <label className="tk-span-2">
+          {t('IBAN')}
+          <input value={c.iban ?? ''} onChange={set('iban')} placeholder="NL91 ABNA 0417 1643 00" />
+        </label>
         <label>
           {t('Btw-identificatienummer')}
           <input value={c.vatIdentificationNumber} onChange={set('vatIdentificationNumber')} placeholder={countryOf(c.country) === 'NL' ? 'NL123456789B01' : 'PL1234567890'} />

@@ -6,7 +6,9 @@ import { useState } from 'react';
 import { useWorkspace } from '../../lib/store';
 import { useConfirm, useToast } from '../../components/feedback';
 import PostFileLink from '../../components/PostFileLink';
-import { Empty, formatDate } from '../../components/ui';
+import PostPreview from '../../components/PostPreview';
+import CustomerForm from '../../components/CustomerForm';
+import { Empty, Modal, formatDate } from '../../components/ui';
 import type { PostItem, Ticket } from '../../lib/types';
 import { t } from '../../lib/i18n';
 
@@ -20,6 +22,7 @@ export default function PostDetail() {
   const item = (ws.post ?? []).find((x) => x.id === id);
   const [checked, setChecked] = useState(false);
   const [target, setTarget] = useState('');
+  const [newCustomer, setNewCustomer] = useState(false);
   if (!item) return <Empty>{t('Brief niet gevonden.')}</Empty>;
 
   const isNew = item.status === 'nieuw';
@@ -115,6 +118,8 @@ export default function PostDetail() {
         </div>
       </header>
 
+      <div className="tk-post-split">
+        <div className="tk-post-main">
       <section className="tk-card">
         <p className="tk-muted">{t('Vergelijk de gegevens met de originele brief en pas ze zo nodig aan.')}</p>
         <div className="tk-form">
@@ -141,8 +146,9 @@ export default function PostDetail() {
             </label>
             <label>
               {t('Klant')}
-              <select value={item.customerId ?? ''} onChange={(e) => { patch({ customerId: e.target.value || undefined }); setTarget(''); }}>
+              <select value={item.customerId ?? ''} onChange={(e) => { if (e.target.value === '__new') return setNewCustomer(true); patch({ customerId: e.target.value || undefined }); setTarget(''); }}>
                 <option value="">{t('— Kies een klant —')}</option>
+                <option value="__new">{t('+ Nieuwe klant toevoegen')}</option>
                 {customers.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -211,6 +217,21 @@ export default function PostDetail() {
           {t('Verwijderen')}
         </button>
       </div>
+        </div>
+        <aside className="tk-post-side">
+          <PostPreview item={item} />
+        </aside>
+      </div>
+
+      <Modal open={newCustomer} title={t('Nieuwe klant')} onClose={() => setNewCustomer(false)}>
+        <CustomerForm
+          onDone={(cid) => {
+            patch({ customerId: cid });
+            setTarget('');
+            setNewCustomer(false);
+          }}
+        />
+      </Modal>
     </div>
   );
 }

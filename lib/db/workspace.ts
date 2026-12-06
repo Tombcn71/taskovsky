@@ -136,7 +136,7 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
       kvk: x.kvk,
       btw: x.btw,
       memberIds: sm.filter((r) => r.spaceId === x.id).map((r) => r.memberId),
-      ...((x.extra as { logo?: Attachment; terms?: Attachment } | null) ?? {}),
+      ...((x.extra as { logo?: Attachment; terms?: Attachment; inactive?: boolean } | null) ?? {}),
     })),
     clients: p.map((x) => ({ id: x.id, spaceId: x.spaceId, name: x.name, customerId: x.customerId ?? undefined })),
     customers: cu.map(({ orgId: _o, createdAt: _c, btw: _b, ...x }) => ({ ...x, bsn: taxIdsVisible ? x.bsn : '', vatTaxNumber: taxIdsVisible ? x.vatTaxNumber : '', country: x.country === 'PL' ? ('PL' as const) : ('NL' as const), kind: x.kind as 'bedrijf' | 'particulier', language: x.language as CustomerLang, portalToken: x.portalToken ?? undefined })),
@@ -261,7 +261,7 @@ export async function applyChanges(tenant: string, c: Changes, canSeeTax = true)
         upsert(
           spaces,
           // volgorde van de tabbladen = volgorde van aanmaken (bij bijwerken blijft created_at staan)
-          up.map(({ memberIds: _m, logo, terms, ...x }, i) => ({ ...org, ...x, extra: { logo, terms }, createdAt: new Date(Date.now() + i) })),
+          up.map(({ memberIds: _m, logo, terms, inactive, ...x }, i) => ({ ...org, ...x, extra: { logo, terms, inactive }, createdAt: new Date(Date.now() + i) })),
           ['createdAt'],
         ),
       );

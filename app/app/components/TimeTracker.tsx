@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useStore, useWorkspace } from '../lib/store';
 import type { TimeEntry } from '../lib/types';
 import { t } from '../lib/i18n';
-import { dayStr, entryMinutes, fmtMin, itemLabel, parseDuration } from '../lib/time';
+import { dayStr, entryMinutes, fmtClock, fmtMin, itemLabel, parseDuration } from '../lib/time';
 import { useConfirm, useToast } from './feedback';
 import { formatDate } from './ui';
 
@@ -24,7 +24,9 @@ export default function TimeTracker({ ticketId, taskId, initialAdding = false }:
   const { me, update, uid, memberName } = useWorkspace();
   const toast = useToast();
   const confirm = useConfirm();
-  const now = useNow();
+  // een lopende timer tikt elke seconde, anders volstaat elke 20 seconden
+  const running = (all?.timeEntries ?? []).some((e) => e.memberId === me.id && e.running);
+  const now = useNow(running ? 1000 : 20000);
   const [adding, setAdding] = useState(initialAdding);
   const [form, setForm] = useState({ duration: '', date: dayStr(), note: '' });
   if (!all) return null;
@@ -82,7 +84,7 @@ export default function TimeTracker({ ticketId, taskId, initialAdding = false }:
         <div className="tk-actions">
           {runningHere ? (
             <button className="tk-btn primary" onClick={stop}>
-              ■ {t('Stop')} · {fmtMin(entryMinutes(mineRunning, now))}
+              ■ {t('Stop')} · {fmtClock(entryMinutes(mineRunning, now))}
             </button>
           ) : (
             <button className="tk-btn outline" onClick={start}>
@@ -121,7 +123,7 @@ export default function TimeTracker({ ticketId, taskId, initialAdding = false }:
               <li key={e.id}>
                 <div>
                   <strong>
-                    {fmtMin(entryMinutes(e, now))}
+                    {e.running ? fmtClock(entryMinutes(e, now)) : fmtMin(entryMinutes(e, now))}
                     {e.running && <span className="tk-pill s-bezig">{t('loopt')}</span>}
                   </strong>
                   <small>

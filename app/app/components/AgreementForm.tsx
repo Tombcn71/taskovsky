@@ -7,6 +7,7 @@ import { AGREEMENT_LABELS, AGREEMENT_TYPES } from '../lib/customers';
 import { t } from '../lib/i18n';
 import { MAX_UPLOAD, readFile } from './forms';
 import { useToast } from './feedback';
+import DropZone from './DropZone';
 
 /** Overeenkomst handmatig toevoegen (bijv. een oudere, op papier getekende overeenkomst). */
 export default function AgreementForm({ customerId, group, onDone }: { customerId: string; group: AgreementGroup; onDone: () => void }) {
@@ -69,10 +70,12 @@ export default function AgreementForm({ customerId, group, onDone }: { customerI
             <input value={a.employee} onChange={(e) => setA({ ...a, employee: e.target.value })} required />
           </label>
         )}
-        <label className="tk-span-2">
-          {t('Bestand (pdf, max. 3 MB)')}
-          <input type="file" accept="application/pdf,image/png,image/jpeg" onChange={(e) => pick(e.target.files?.[0])} />
-        </label>
+        <DropZone className="tk-span-2" accept="application/pdf,image/png,image/jpeg" hint onFiles={(f) => pick(f[0])}>
+          <label>
+            {t('Bestand (pdf, max. 3 MB)')}
+            <input type="file" accept="application/pdf,image/png,image/jpeg" onChange={(e) => pick(e.target.files?.[0])} />
+          </label>
+        </DropZone>
       </div>
       <button className="tk-btn primary">{t('Opslaan')}</button>
     </form>

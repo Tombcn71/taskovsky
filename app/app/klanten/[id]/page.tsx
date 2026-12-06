@@ -16,7 +16,7 @@ import { byUrgency } from '../../lib/urgency';
 import { useConfirm, useToast } from '../../components/feedback';
 import { token } from '../../lib/tickets';
 import { Done, Empty, Modal, PageHead, StartCard, StatusPill, formatDate } from '../../components/ui';
-import { COUNTRIES, countryOf } from '@/lib/vat';
+import { COUNTRIES, countryOf, showIban } from '@/lib/vat';
 type Tab = 'werk' | 'documenten' | 'overeenkomsten' | 'post' | 'gegevens';
 
 export default function Klantkaart() {
@@ -328,6 +328,8 @@ export default function Klantkaart() {
                 <dd>{c.kvk || '—'}</dd>
               </>
             )}
+            <dt>{t('IBAN')}</dt>
+            <dd>{c.iban ? showIban(c.iban) : '—'}</dd>
             <dt>{t('Land')}</dt>
             <dd>{t(COUNTRIES.find((x) => x.code === countryOf(c.country))?.name ?? 'Nederland')}</dd>
             <dt>{t('Btw-identificatienummer')}</dt>

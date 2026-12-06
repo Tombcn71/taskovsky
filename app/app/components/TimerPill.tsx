@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect } from 'react';
 import { useStore } from '../lib/store';
 import { t } from '../lib/i18n';
-import { DEFAULT_REMINDER, booked, dayPlan, dayStr, entryMinutes, fmtMin, itemHref, itemLabel } from '../lib/time';
+import { DEFAULT_REMINDER, booked, dayPlan, dayStr, entryMinutes, fmtClock, fmtMin, itemHref, itemLabel } from '../lib/time';
 import { useNow } from './TimeTracker';
 import { useToast } from './feedback';
 
@@ -19,9 +19,9 @@ const HUMOR = [
 export default function TimerPill() {
   const { ws, update } = useStore();
   const toast = useToast();
-  const now = useNow();
   const me = ws?.members.find((m) => m.id === ws.currentUserId);
   const running = ws?.timeEntries?.find((e) => e.memberId === me?.id && e.running);
+  const now = useNow(running ? 1000 : 20000);
 
   // herinnering: één keer per dag, kort voor het einde van de werkdag, alleen als er tijd ontbreekt
   useEffect(() => {
@@ -61,7 +61,7 @@ export default function TimerPill() {
     <div className="tk-timer-pill">
       <span className="tk-timer-dot" aria-hidden="true" />
       <Link href={itemHref(running, ws)} title={itemLabel(ws, running)}>
-        {fmtMin(entryMinutes(running, now))} · {itemLabel(ws, running)}
+        {fmtClock(entryMinutes(running, now))} · {itemLabel(ws, running)}
       </Link>
       <button onClick={stop} aria-label={t('Stop')}>
         ■

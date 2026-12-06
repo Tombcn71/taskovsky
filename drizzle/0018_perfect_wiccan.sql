@@ -1,0 +1,1 @@
+ALTER TABLE "customers" ADD COLUMN "iban" text DEFAULT '' NOT NULL;

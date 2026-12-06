@@ -920,3 +920,22 @@
 .tk-setting label { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
 .tk-setting label > span { display: flex; flex-direction: column; gap: 4px; }
 .tk-card > p.tk-muted + .tk-form { margin-top: 14px; }
+
+/* spaces: acties op de kaart */
+.tk-space-card { display: flex; flex-direction: column; gap: 12px; }
+.tk-space-card.inactive { opacity: 0.7; }
+.tk-space-link { display: flex; flex-direction: column; gap: 8px; color: inherit; text-decoration: none; }
+.tk-space-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* slepen */
+.tk-dropzone { transition: background 0.1s, outline-color 0.1s; }
+.tk-dropzone.over { outline: 2px dashed var(--purple); outline-offset: 2px; background: var(--chip); }
+.tk-dropzone-hint { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; }
+
+/* secretariaat: gegevens links, origineel rechts */
+.tk-post-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.tk-post-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.tk-post-side { position: sticky; top: 16px; }
+.tk-post-doc { width: 100%; height: 80vh; border: 1px solid var(--line); border-radius: var(--r-card); background: #fff; }
+.tk-post-img { height: auto; max-height: 80vh; object-fit: contain; }
+@media (max-width: 900px) { .tk-post-split { grid-template-columns: minmax(0, 1fr); } .tk-post-side { position: static; } .tk-post-doc { height: 60vh; } }

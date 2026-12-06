@@ -33,3 +33,25 @@ export function vatTaxError(country: Country, value: string): string | null {
   if (country !== 'NL') return null;
   return /^\d{9}B\d{2}$/.test(v) ? null : 'Omzetbelastingnummer: gebruik 9 cijfers, B en 2 cijfers (123456789B01).';
 }
+
+const IBAN_LENGTH: Record<string, number> = { NL: 18, PL: 28 };
+
+/** Spaties weg, hoofdletters. */
+export const cleanIban = (v: string) => v.toUpperCase().replace(/[\s.\-]/g, '');
+
+/** "NL91ABNA0417164300" → "NL91 ABNA 0417 1643 00" */
+export const showIban = (v: string) => cleanIban(v).replace(/(.{4})/g, '$1 ').trim();
+
+/** Controle van een IBAN: formaat, lengte per land (Nederland en Polen) en het controlegetal (mod 97). */
+export function ibanError(value: string): string | null {
+  const v = cleanIban(value);
+  if (!v) return null;
+  const bad = 'IBAN: gebruik een geldig nummer, bijv. NL91 ABNA 0417 1643 00.';
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(v)) return bad;
+  const len = IBAN_LENGTH[v.slice(0, 2)];
+  if (len && v.length !== len) return bad;
+  const moved = v.slice(4) + v.slice(0, 4);
+  let rest = 0;
+  for (const ch of moved) rest = Number(`${rest}${/\d/.test(ch) ? ch : ch.charCodeAt(0) - 55}`) % 97;
+  return rest === 1 ? null : bad;
+}

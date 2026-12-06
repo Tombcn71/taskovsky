@@ -29,6 +29,12 @@ export const entryMinutes = (e: TimeEntry, now = Date.now()) => e.minutes + (e.r
 export const booked = (entries: TimeEntry[], memberId: string, date: string, now = Date.now()) =>
   entries.filter((e) => e.memberId === memberId && e.date === date).reduce((sum, e) => sum + entryMinutes(e, now), 0);
 
+/** Klok met seconden voor een lopende timer: 1,5 → "0:01:30". */
+export const fmtClock = (m: number) => {
+  const s = Math.max(0, Math.floor(m * 60));
+  return `${Math.floor(s / 3600)}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
+};
+
 /** 125 → "2:05" */
 export const fmtMin = (m: number) => `${Math.floor(Math.round(m) / 60)}:${pad(Math.round(m) % 60)}`;
 

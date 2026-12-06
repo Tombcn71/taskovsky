@@ -70,6 +70,8 @@ export interface Space extends Applicant {
   terms?: Attachment;
   /** Medewerkers met toegang; de eigenaar ziet altijd alles. */
   memberIds: string[];
+  /** Inactief: niet meer zichtbaar in de tabbladen, maar bewaard en terug te zetten. */
+  inactive?: boolean;
 }
 
 /** Project binnen een space: alleen een naam, met taken en tickets eronder. */
@@ -102,6 +104,7 @@ export interface Customer {
   vatIdentificationNumber: string;
   /** Omzetbelastingnummer (btw-aangifte); bij een eenmanszaak staat daar het BSN in. */
   vatTaxNumber?: string;
+  iban?: string;
   /** Land voor de controle van de nummers (leeg = Nederland). */
   country?: 'NL' | 'PL';
   language: CustomerLang;

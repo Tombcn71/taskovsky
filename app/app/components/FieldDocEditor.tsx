@@ -12,6 +12,7 @@ import { MAX_UPLOAD, readFile } from './forms';
 import { useConfirm, useToast } from './feedback';
 import CustomerPicker from './CustomerPicker';
 import { Done, Dots } from './ui';
+import DropZone from './DropZone';
 
 /** Document maken uit een sjabloon met velden (punt 10). */
 export default function FieldDocEditor({ docId, projectId, ticketId: newTicketId }: { docId?: string; projectId?: string; ticketId?: string }) {
@@ -179,10 +180,12 @@ export default function FieldDocEditor({ docId, projectId, ticketId: newTicketId
                 )}
               </span>
               <span className="tk-actions">
-                <label className="tk-btn">
-                  {t('Scan uploaden')}
-                  <input type="file" accept="application/pdf,image/*" hidden onChange={(e) => upload(e.target.files?.[0])} />
-                </label>
+                <DropZone accept="application/pdf,image/*" onFiles={(f) => upload(f[0])}>
+                  <label className="tk-btn">
+                    {t('Scan uploaden')}
+                    <input type="file" accept="application/pdf,image/*" hidden onChange={(e) => upload(e.target.files?.[0])} />
+                  </label>
+                </DropZone>
                 <button className="tk-btn primary" onClick={read} disabled={busy || !source}>
                   {busy && <Dots />}
                   {t(busy ? 'Bezig met lezen…' : 'Uitlezen met AI')}

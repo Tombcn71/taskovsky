@@ -5,10 +5,12 @@ import { useParams, useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { useWorkspace } from '../../lib/store';
 import { ticketAddress } from '../../lib/seed';
+import { removeSpace } from '../../lib/spaces';
 import type { Space } from '../../lib/types';
 import { t } from '../../lib/i18n';
 import { Empty, PageHead } from '../../components/ui';
 import { readFile } from '../../components/forms';
+import DropZone from '../../components/DropZone';
 import { useConfirm, useToast } from '../../components/feedback';
 
 const FIELDS: { key: keyof Space; label: string; wide?: boolean }[] = [
@@ -66,19 +68,8 @@ export default function SpaceSettings() {
 
   async function remove() {
     if (ws.spaces.length <= 1) return toast(t('Je hebt minimaal één space nodig.'), 'error');
-    if (!(await confirm({ title: t('Space verwijderen'), text: t('{name} en alle projecten, taken en tickets verwijderen?', { name: found!.name }), danger: true }))) return;
-    update((w) => {
-      const projectIds = new Set(w.clients.filter((c) => c.spaceId === id).map((c) => c.id));
-      const spaces = w.spaces.filter((s) => s.id !== id);
-      return {
-        ...w,
-        spaces,
-        currentSpaceId: w.currentSpaceId === id ? spaces[0].id : w.currentSpaceId,
-        clients: w.clients.filter((c) => c.spaceId !== id),
-        tasks: w.tasks.filter((x) => !projectIds.has(x.clientId)),
-        tickets: w.tickets.filter((x) => !projectIds.has(x.clientId)),
-      };
-    }, `Space verwijderd: ${found!.name}`);
+    if (!(await confirm({ title: t('Space verwijderen'), text: t('{name} en alles erin verwijderen (projecten, taken, tickets, klanten, documenten en post)? Dit kan niet ongedaan worden gemaakt. Wil je het alleen verbergen? Zet de space dan op inactief.', { name: found!.name }), danger: true }))) return;
+    update((w) => removeSpace(w, id), `Space verwijderd: ${found!.name}`);
     router.push('/app/spaces');
   }
 
@@ -149,18 +140,22 @@ export default function SpaceSettings() {
             ) : (
               <p className="tk-muted">{t('Nog geen logo')}</p>
             )}
-            <label className="tk-btn">
-              {t(found.logo ? 'Vervangen' : 'Uploaden')}
-              <input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden onChange={(e) => upload('logo', e.target.files?.[0])} />
-            </label>
+            <DropZone accept="image/png,image/jpeg,image/svg+xml,image/webp" hint onFiles={(f) => upload('logo', f[0])}>
+              <label className="tk-btn">
+                {t(found.logo ? 'Vervangen' : 'Uploaden')}
+                <input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden onChange={(e) => upload('logo', e.target.files?.[0])} />
+              </label>
+            </DropZone>
           </div>
           <div>
             <strong>{t('Algemene voorwaarden')}</strong>
             <p className="tk-muted">{found.terms ? `📄 ${found.terms.name}` : t('Nog geen voorwaarden')}</p>
-            <label className="tk-btn">
-              {t(found.terms ? 'Vervangen' : 'Uploaden')}
-              <input type="file" accept="application/pdf" hidden onChange={(e) => upload('terms', e.target.files?.[0])} />
-            </label>
+            <DropZone accept="application/pdf" hint onFiles={(f) => upload('terms', f[0])}>
+              <label className="tk-btn">
+                {t(found.terms ? 'Vervangen' : 'Uploaden')}
+                <input type="file" accept="application/pdf" hidden onChange={(e) => upload('terms', e.target.files?.[0])} />
+              </label>
+            </DropZone>
           </div>
         </div>
       </section>
