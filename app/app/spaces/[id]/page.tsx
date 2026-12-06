@@ -10,7 +10,7 @@ import type { Space } from '../../lib/types';
 import { t } from '../../lib/i18n';
 import { Empty, PageHead } from '../../components/ui';
 import { readFile } from '../../components/forms';
-import DropZone from '../../components/DropZone';
+import UploadField from '../../components/UploadField';
 import { useConfirm, useToast } from '../../components/feedback';
 
 const FIELDS: { key: keyof Space; label: string; wide?: boolean }[] = [
@@ -140,22 +140,12 @@ export default function SpaceSettings() {
             ) : (
               <p className="tk-muted">{t('Nog geen logo')}</p>
             )}
-            <DropZone accept="image/png,image/jpeg,image/svg+xml,image/webp" hint onFiles={(f) => upload('logo', f[0])}>
-              <label className="tk-btn">
-                {t(found.logo ? 'Vervangen' : 'Uploaden')}
-                <input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden onChange={(e) => upload('logo', e.target.files?.[0])} />
-              </label>
-            </DropZone>
+            <UploadField compact accept="image/png,image/jpeg,image/svg+xml,image/webp" label={t(found.logo ? 'Logo vervangen: sleep hierheen of klik' : 'Logo: sleep hierheen of klik')} onFiles={(f) => upload('logo', f[0])} />
           </div>
           <div>
             <strong>{t('Algemene voorwaarden')}</strong>
             <p className="tk-muted">{found.terms ? `📄 ${found.terms.name}` : t('Nog geen voorwaarden')}</p>
-            <DropZone accept="application/pdf" hint onFiles={(f) => upload('terms', f[0])}>
-              <label className="tk-btn">
-                {t(found.terms ? 'Vervangen' : 'Uploaden')}
-                <input type="file" accept="application/pdf" hidden onChange={(e) => upload('terms', e.target.files?.[0])} />
-              </label>
-            </DropZone>
+            <UploadField compact accept="application/pdf" label={t(found.terms ? 'Voorwaarden vervangen: sleep hierheen of klik' : 'Voorwaarden (pdf): sleep hierheen of klik')} onFiles={(f) => upload('terms', f[0])} />
           </div>
         </div>
       </section>

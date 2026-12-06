@@ -1,0 +1,54 @@
+'use client';
+
+import DropZone from './DropZone';
+import { t } from '../lib/i18n';
+
+/** Eén uploadveld met een icoon: erop klikken of er een bestand in slepen. Geen aparte knop. */
+export default function UploadField({
+  onFiles,
+  accept,
+  multiple = false,
+  busy = false,
+  label,
+  hint,
+  fileName,
+  compact = false,
+  className = '',
+}: {
+  onFiles: (files: File[]) => void;
+  accept?: string;
+  multiple?: boolean;
+  busy?: boolean;
+  label?: string;
+  hint?: string;
+  /** Naam van het gekozen bestand, als er al een is. */
+  fileName?: string;
+  compact?: boolean;
+  className?: string;
+}) {
+  return (
+    <DropZone className={`tk-bigdrop${compact ? ' compact' : ''} ${className}`} accept={accept} multiple={multiple} onFiles={onFiles}>
+      <label>
+        <svg viewBox="0 0 24 24" width={compact ? 26 : 36} height={compact ? 26 : 36} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" />
+        </svg>
+        <strong className="tk-bigdrop-idle">{busy ? t('Bezig met lezen…') : (label ?? t('Sleep een bestand hierheen of klik om te kiezen'))}</strong>
+        <strong className="tk-bigdrop-over">{t('Laat los om toe te voegen')}</strong>
+        {fileName && <span className="tk-bigdrop-file">📄 {fileName}</span>}
+        {hint && <small className="tk-muted">{hint}</small>}
+        <input
+          type="file"
+          className="tk-sr-only"
+          accept={accept}
+          multiple={multiple}
+          disabled={busy}
+          onChange={(e) => {
+            const files = Array.from(e.target.files ?? []);
+            e.target.value = '';
+            if (files.length) onFiles(files);
+          }}
+        />
+      </label>
+    </DropZone>
+  );
+}

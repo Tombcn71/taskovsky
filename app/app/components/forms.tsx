@@ -6,7 +6,7 @@ import type { Attachment, Client, Task, Ticket } from '../lib/types';
 import { t as tr } from '../lib/i18n';
 import { useConfirm, useToast } from './feedback';
 import CustomerPicker from './CustomerPicker';
-import DropZone from './DropZone';
+import UploadField from './UploadField';
 
 export function ClientForm({ initial, customerId, onDone }: { initial?: Client; customerId?: string; onDone: (id: string) => void }) {
   const { ws, update, uid, space } = useWorkspace();
@@ -169,13 +169,7 @@ export function TicketForm({ clientId, customerId, onDone }: { clientId?: string
         {tr('Bericht van de klant')}
         <textarea value={t.message} onChange={(e) => setT({ ...t, message: e.target.value })} rows={4} />
       </label>
-      <DropZone accept="application/pdf,image/png,image/jpeg,image/webp" hint onFiles={(f) => setFile(f[0] ?? null)}>
-        <label>
-          {tr('Document (aanslag, brief) – pdf of foto')}
-          <input type="file" accept="application/pdf,image/png,image/jpeg,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-        </label>
-        {file && <small className="tk-dropzone-hint">📄 {file.name}</small>}
-      </DropZone>
+      <UploadField compact accept="application/pdf,image/png,image/jpeg,image/webp" label={tr('Document (aanslag, brief): sleep hierheen of klik om te kiezen')} fileName={file?.name} onFiles={(f) => setFile(f[0] ?? null)} />
       <button className="tk-btn primary">{tr('Ticket aanmaken')}</button>
     </form>
   );

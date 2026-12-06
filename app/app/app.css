@@ -948,3 +948,18 @@
 .tk-aiusage .tk-table th { text-align: left; color: var(--muted); font-weight: 600; font-size: 13px; padding: 6px 8px; }
 .tk-aiusage .tk-table td { padding: 8px; border-top: 1px solid var(--line); }
 .tk-aiusage .tk-table td:not(:first-child), .tk-aiusage .tk-table th:not(:first-child) { text-align: right; width: 140px; }
+
+/* uploadveld: klikken of slepen */
+.tk-bigdrop { margin-bottom: 20px; border: 2px dashed var(--input-border); border-radius: var(--r-card); color: var(--muted); text-align: center; position: relative; }
+.tk-bigdrop > label { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px 20px; cursor: pointer; }
+.tk-bigdrop.compact { margin-bottom: 0; }
+.tk-bigdrop.compact > label { padding: 14px 16px; gap: 4px; }
+.tk-bigdrop strong { color: var(--ink); font-size: 18px; }
+.tk-bigdrop.compact strong { font-size: 15px; }
+.tk-bigdrop:hover, .tk-bigdrop:focus-within { border-color: var(--purple); color: var(--purple); }
+.tk-bigdrop-over { display: none; }
+.tk-bigdrop.over { border-color: var(--purple); color: var(--purple); background: var(--chip); }
+.tk-bigdrop.over .tk-bigdrop-idle { display: none; }
+.tk-bigdrop.over .tk-bigdrop-over { display: block; color: var(--purple); }
+.tk-bigdrop-file { color: var(--ink); font-weight: 600; }
+.tk-sr-only { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }

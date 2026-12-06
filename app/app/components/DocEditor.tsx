@@ -15,7 +15,7 @@ import CustomerPicker from './CustomerPicker';
 import { closeBlock } from '../lib/time';
 import { isoFromNl } from '../lib/urgency';
 import { Done, Dots, formatDate } from './ui';
-import DropZone from './DropZone';
+import UploadField from './UploadField';
 
 const selectDefaults = (type: ContractType) =>
   Object.fromEntries(CONTRACT_FIELDS[type].filter((f) => f.type === 'select').map((f) => [f.key, f.options?.[0] ?? '']));
@@ -270,12 +270,7 @@ export default function DocEditor({ docId, kind: newKind = 'brief', projectId, t
                   <img className="tk-doc tk-doc-img" src={docUrl} alt={attachment.name} />
                 ))
               ) : (
-                <DropZone accept="application/pdf,image/png,image/jpeg,image/webp" onFiles={(f) => upload(f[0])}>
-                  <label className="tk-drop">
-                    {t('Upload de aanslag (pdf of foto), of sleep het bestand hierheen')}
-                    <input type="file" accept="application/pdf,image/png,image/jpeg,image/webp" onChange={(e) => upload(e.target.files?.[0])} />
-                  </label>
-                </DropZone>
+                <UploadField accept="application/pdf,image/png,image/jpeg,image/webp" label={t('Sleep de aanslag (pdf of foto) hierheen of klik om te kiezen')} onFiles={(f) => upload(f[0])} />
               )}
             </>
           ) : (

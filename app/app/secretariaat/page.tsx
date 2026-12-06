@@ -7,7 +7,7 @@ import { useToast } from '../components/feedback';
 import { Empty, PageHead, formatDate } from '../components/ui';
 import { readFile } from '../components/forms';
 import { shrinkImage } from '../lib/image';
-import DropZone from '../components/DropZone';
+import UploadField from '../components/UploadField';
 import type { Attachment, PostItem } from '../lib/types';
 import { uploadPresigned } from '@vercel/blob/client';
 const MAX_FILE = 20 * 1024 * 1024;
@@ -94,13 +94,7 @@ export default function Secretariaat() {
     <>
       <PageHead title={t('Secretariaat')} sub={space?.name} />
 
-      <DropZone className="tk-card tk-upload" multiple accept="application/pdf,image/*" onFiles={add}>
-        <p className="tk-muted">{t('Scan de brief of maak er een foto van en voeg hem toe, of sleep het bestand hierheen. De AI leest afzender, datum, kenmerk, onderwerp en termijn uit.')}</p>
-        <label className="tk-btn primary">
-          {busy > 0 ? t('Bezig met lezen…') : t('+ Brief toevoegen')}
-          <input type="file" accept="application/pdf,image/*" multiple hidden disabled={busy > 0} onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
-        </label>
-      </DropZone>
+      <UploadField multiple accept="application/pdf,image/*" busy={busy > 0} label={t('Sleep je brief hierheen of klik om te kiezen')} hint={t('pdf, scan of foto. De AI leest afzender, datum, kenmerk, onderwerp en termijn uit.')} onFiles={add} />
 
       <div className="tk-tabs">
         <button className={tab === 'inbox' ? 'active' : ''} onClick={() => setTab('inbox')}>
