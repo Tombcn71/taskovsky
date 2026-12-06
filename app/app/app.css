@@ -963,3 +963,8 @@
 .tk-bigdrop.over .tk-bigdrop-over { display: block; color: var(--purple); }
 .tk-bigdrop-file { color: var(--ink); font-weight: 600; }
 .tk-sr-only { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+/* uploadveld op het Secretariaat: een net vak, niet over de hele breedte */
+.tk-bigdrop:not(.compact) { max-width: 420px; }
+.tk-bigdrop:not(.compact) > label { padding: 24px 20px; }
+.tk-bigdrop:not(.compact) strong { font-size: 16px; }
+.tk-post-text { margin: 0; padding: 16px; max-height: 80vh; overflow: auto; white-space: pre-wrap; word-break: break-word; font: inherit; font-size: 14px; background: var(--card, #fff); border: 1px solid var(--line); border-radius: var(--r-card); }

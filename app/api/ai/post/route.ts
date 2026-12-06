@@ -5,16 +5,17 @@ import { trackerFor } from '@/lib/ai-usage';
 import { CLERK_ON } from '@/lib/clerk-config';
 import { readPost } from '@/lib/ai';
 import { blobEnabled, readBytes, saveFile } from '@/lib/blob';
+import { extractText } from '@/lib/doctext';
 
 export const runtime = 'nodejs';
 export const maxDuration = 120;
 
-const ALLOWED = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+const IMAGES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 const MAX_BODY = 4.4 * 1024 * 1024; // Vercel laat maximaal 4,5 MB per aanvraag toe
 const MAX_AI = 4.5 * 1024 * 1024; // de AI leest een afbeelding tot 5 MB
 
 /**
- * Een brief lezen met de AI. Drie manieren om het bestand aan te leveren:
+ * Een brief of document lezen met de AI. Drie manieren om het bestand aan te leveren:
  * 1. Formulier met het bestand (of een verkleinde kopie van een foto, met `blobPath` van het origineel dat al in Blob staat).
  * 2. JSON met base64 (bijlage uit een ticket): wordt hier in Blob bewaard.
  * 3. JSON met `blobPath` (grote pdf die de browser al in Blob heeft gezet): wordt uit Blob gelezen.
@@ -61,11 +62,23 @@ export async function POST(req: Request) {
         store = true;
       }
     }
-    if (!ALLOWED.includes(mediaType) || !bytes || bytes.length === 0) return NextResponse.json({ error: 'Upload een pdf of afbeelding.' }, { status: 400 });
+    if (!bytes || bytes.length === 0) return NextResponse.json({ error: 'Het bestand is leeg.' }, { status: 400 });
     if (store && bytes.length > MAX_BODY) return NextResponse.json({ error: 'Het bestand is te groot.' }, { status: 413 });
-    if (mediaType !== 'application/pdf' && bytes.length > MAX_AI) return NextResponse.json({ error: 'De foto is te groot om te lezen. Maak hem kleiner.' }, { status: 413 });
-    const post = await readPost({ mediaType, data: bytes.toString('base64') }, name, trackerFor(tenant, 'post'));
-    if (store && tenant && blobEnabled()) blobPath = await saveFile(tenant.tenant, 'post', name, bytes, mediaType);
+    const isPdf = mediaType === 'application/pdf' || (!mediaType && /\.pdf$/i.test(name));
+    let doc: { mediaType: string; data: string } | { text: string };
+    if (isPdf) {
+      doc = { mediaType: 'application/pdf', data: bytes.toString('base64') };
+    } else if (IMAGES.includes(mediaType)) {
+      if (bytes.length > MAX_AI) return NextResponse.json({ error: 'De foto is te groot om te lezen. Maak hem kleiner.' }, { status: 413 });
+      doc = { mediaType, data: bytes.toString('base64') };
+    } else {
+      // Word, Excel, tekst, Pages en meer: we halen de tekst eruit
+      const ex = await extractText(bytes, name, mediaType);
+      if (!ex) return NextResponse.json({ error: 'In dit bestand kon ik geen tekst vinden. Sla het op als pdf (of nieuwer formaat, zoals .docx of .xlsx) of maak er een foto van.' }, { status: 422 });
+      doc = 'pdf' in ex ? { mediaType: 'application/pdf', data: ex.pdf.toString('base64') } : { text: ex.text };
+    }
+    const post = await readPost(doc, name, trackerFor(tenant, 'post'));
+    if (store && tenant && blobEnabled()) blobPath = await saveFile(tenant.tenant, 'post', name, bytes, mediaType || 'application/octet-stream');
     return NextResponse.json({ post, blobPath });
   } catch (e) {
     console.error(e);

@@ -235,11 +235,14 @@ const PostSchema = z.object({
 export type PostRead = z.infer<typeof PostSchema>;
 
 /** Leest een gescande of gefotografeerde brief: afzender, datum, kenmerk, onderwerp, termijn en de volledige tekst (OCR). */
-export async function readPost(doc: DocumentInput, name: string, track?: Track): Promise<PostRead> {
+/** `doc` is een pdf of afbeelding, of de al uitgelezen tekst van een ander soort bestand (Word, Excel, tekst). */
+export async function readPost(doc: DocumentInput | { text: string }, name: string, track?: Track): Promise<PostRead> {
   const empty: PostRead = { sender: '', letterDate: '', reference: '', subject: name.replace(/\.[a-z0-9]+$/i, ''), deadline: '', text: '', note: '' };
   if (!aiEnabled()) return empty;
-  const fileBlock: Anthropic.ContentBlockParam =
-    doc.mediaType === 'application/pdf'
+  const fromText = 'text' in doc;
+  const fileBlock: Anthropic.ContentBlockParam = fromText
+    ? { type: 'text', text: `Inhoud van het bestand "${name}":\n\n${doc.text}` }
+    : doc.mediaType === 'application/pdf'
       ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: doc.data } }
       : { type: 'image', source: { type: 'base64', media_type: doc.mediaType as 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif', data: doc.data } };
   const response = await client().messages.parse({
@@ -254,12 +257,12 @@ export async function readPost(doc: DocumentInput, name: string, track?: Track):
           {
             type: 'text',
             text:
-              'Dit is een brief die bij een Nederlands administratiekantoor is binnengekomen. Lees hem en geef: ' +
+              (fromText ? 'Dit is een document (bijvoorbeeld een brief, e-mail of overzicht) dat bij een Nederlands administratiekantoor is binnengekomen. Lees het en geef: ' : 'Dit is een brief die bij een Nederlands administratiekantoor is binnengekomen. Lees hem en geef: ') +
               'sender (de afzender, bijv. "Belastingdienst" of de naam van het bedrijf), ' +
               'letterDate (briefdatum als JJJJ-MM-DD), reference (het kenmerk, zaak- of aanslagnummer; kies het belangrijkste), ' +
               'subject (het onderwerp na "Betreft", of een korte omschrijving van maximaal 12 woorden), ' +
               'deadline (een reactie-, bezwaar- of betaaltermijn als datum JJJJ-MM-DD; leeg als er geen termijn in staat of als je het niet zeker weet), ' +
-              'text (de volledige tekst van de brief, letterlijk overgenomen), ' +
+              (fromText ? 'text (laat leeg, de tekst hebben we al), ' : 'text (de volledige tekst van de brief, letterlijk overgenomen), ') +
               'note (één korte zin voor het klantarchief: waar de brief over gaat en wat het kantoor ermee moet, bijv. "Bevestiging ontvangst btw-aangifte Q3, alleen bewaren"). ' +
               'Laat een veld leeg ("") als het er niet in staat. Verzin niets.',
           },
@@ -271,7 +274,7 @@ export async function readPost(doc: DocumentInput, name: string, track?: Track):
   const p = response.parsed_output;
   if (!p) return empty;
   const date = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
-  return { ...p, letterDate: date(p.letterDate), deadline: date(p.deadline) };
+  return { ...p, text: fromText ? doc.text : p.text, letterDate: date(p.letterDate), deadline: date(p.deadline) };
 }
 
 /* ---------- ticket inspreken ---------- */

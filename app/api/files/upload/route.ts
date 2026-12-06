@@ -21,7 +21,6 @@ export async function POST(request: Request) {
         const token = await issueSignedToken({
           pathname,
           operations: ['put'],
-          allowedContentTypes: ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif'],
           maximumSizeInBytes: MAX_FILE,
           validUntil: Date.now() + 60 * 60 * 1000,
         });

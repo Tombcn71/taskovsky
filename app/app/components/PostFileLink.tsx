@@ -14,7 +14,13 @@ export default function PostFileLink({ item, label }: { item: PostItem; label?: 
       const res = await fetch(`/api/files?path=${encodeURIComponent(item.blobPath!)}&name=${encodeURIComponent(item.file.name)}`);
       if (!res.ok) throw new Error();
       const url = URL.createObjectURL(await res.blob());
-      window.open(url, '_blank');
+      if (item.file.mediaType === 'application/pdf' || item.file.mediaType.startsWith('image/')) window.open(url, '_blank');
+      else {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = item.file.name;
+        a.click();
+      }
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     } catch {
       toast(t('Het bestand kon niet worden geopend.'), 'error');

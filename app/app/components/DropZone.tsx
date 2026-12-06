@@ -11,7 +11,7 @@ const accepts = (accept: string | undefined, f: File) =>
   });
 
 /** Maakt van een plek met een bestandsknop ook een plek om een bestand naartoe te slepen. */
-export default function DropZone({ onFiles, accept, multiple = false, hint = false, className = '', children }: { onFiles: (files: File[]) => void; accept?: string; multiple?: boolean; hint?: boolean; className?: string; children: ReactNode }) {
+export default function DropZone({ onFiles, onReject, accept, multiple = false, hint = false, className = '', children }: { onFiles: (files: File[]) => void; onReject?: (files: File[]) => void; accept?: string; multiple?: boolean; hint?: boolean; className?: string; children: ReactNode }) {
   const [over, setOver] = useState(false);
   return (
     <div
@@ -30,7 +30,10 @@ export default function DropZone({ onFiles, accept, multiple = false, hint = fal
       onDrop={(e) => {
         e.preventDefault();
         setOver(false);
-        const files = Array.from(e.dataTransfer.files).filter((f) => accepts(accept, f));
+        const all = Array.from(e.dataTransfer.files);
+        const files = all.filter((f) => accepts(accept, f));
+        const rejected = all.filter((f) => !accepts(accept, f));
+        if (rejected.length) onReject?.(rejected);
         if (files.length) onFiles(multiple ? files : files.slice(0, 1));
       }}
     >

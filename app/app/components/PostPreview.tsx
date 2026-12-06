@@ -8,8 +8,10 @@ import { t } from '../lib/i18n';
 export default function PostPreview({ item }: { item: PostItem }) {
   const [url, setUrl] = useState('');
   const [failed, setFailed] = useState(false);
+  const viewable = item.file.mediaType === 'application/pdf' || item.file.mediaType.startsWith('image/');
 
   useEffect(() => {
+    if (!viewable) return;
     let made = '';
     let gone = false;
     setUrl('');
@@ -35,8 +37,9 @@ export default function PostPreview({ item }: { item: PostItem }) {
       gone = true;
       if (made) URL.revokeObjectURL(made);
     };
-  }, [item.blobPath, item.file.data, item.file.mediaType, item.file.name]);
+  }, [viewable, item.blobPath, item.file.data, item.file.mediaType, item.file.name]);
 
+  if (!viewable) return <pre className="tk-post-text">{item.text || t('Van dit bestand is geen voorbeeld. Open het origineel om het te bekijken.')}</pre>;
   if (failed) return <p className="tk-muted">{t('Het bestand kon niet worden geopend.')}</p>;
   if (!url) return <p className="tk-muted">{t('Laden…')}</p>;
   return item.file.mediaType === 'application/pdf' ? (

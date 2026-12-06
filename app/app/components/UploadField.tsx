@@ -1,6 +1,7 @@
 'use client';
 
 import DropZone from './DropZone';
+import { useToast } from './feedback';
 import { t } from '../lib/i18n';
 
 /** Eén uploadveld met een icoon: erop klikken of er een bestand in slepen. Geen aparte knop. */
@@ -26,8 +27,15 @@ export default function UploadField({
   compact?: boolean;
   className?: string;
 }) {
+  const toast = useToast();
   return (
-    <DropZone className={`tk-bigdrop${compact ? ' compact' : ''} ${className}`} accept={accept} multiple={multiple} onFiles={onFiles}>
+    <DropZone
+      className={`tk-bigdrop${compact ? ' compact' : ''} ${className}`}
+      accept={accept}
+      multiple={multiple}
+      onFiles={onFiles}
+      onReject={(files) => toast(t('{name}: dit bestandstype kan niet worden gelezen. Sla het op als pdf (in Pages: Bestand, Exporteer naar, PDF) of maak er een foto van.', { name: files[0].name }), 'error')}
+    >
       <label>
         <svg viewBox="0 0 24 24" width={compact ? 26 : 36} height={compact ? 26 : 36} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" />

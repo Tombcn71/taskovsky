@@ -13,7 +13,6 @@ import { uploadPresigned } from '@vercel/blob/client';
 const MAX_FILE = 20 * 1024 * 1024;
 import { t } from '../lib/i18n';
 
-const OK = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 
 /** Secretariaat: de vaste ingang voor binnengekomen brieven, en het archief ervan. */
 export default function Secretariaat() {
@@ -31,10 +30,6 @@ export default function Secretariaat() {
   async function add(files: File[] | FileList | null) {
     if (!files || !space) return;
     for (const f of Array.from(files)) {
-      if (!OK.includes(f.type)) {
-        toast(t('{name}: upload een pdf of afbeelding.', { name: f.name }), 'error');
-        continue;
-      }
       if (f.size > MAX_FILE) {
         toast(t('{name}: bestand is groter dan 20 MB.', { name: f.name }), 'error');
         continue;
@@ -49,10 +44,10 @@ export default function Secretariaat() {
         let file: Attachment;
         if (pathname) {
           // 2. het origineel gaat rechtstreeks vanuit de browser naar Blob, ook als het groter is dan 4,5 MB
-          await uploadPresigned(pathname, f, { access: 'private', handleUploadUrl: '/api/files/upload', contentType: f.type });
-          file = { name: f.name, mediaType: f.type, data: '' };
-          // 3. de AI leest: een foto als kleinere kopie (de AI leest maximaal 5 MB), een pdf uit Blob zelf
-          if (f.type === 'application/pdf') {
+          await uploadPresigned(pathname, f, { access: 'private', handleUploadUrl: '/api/files/upload', contentType: f.type || 'application/octet-stream' });
+          file = { name: f.name, mediaType: f.type || 'application/octet-stream', data: '' };
+          // 3. de AI leest: een foto als kleinere kopie (de AI leest maximaal 5 MB), al het andere uit Blob zelf
+          if (!f.type.startsWith('image/')) {
             res = await fetch('/api/ai/post', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ blobPath: pathname, name: f.name, mediaType: f.type }) });
           } else {
             let copy = await shrinkImage(f);
@@ -94,7 +89,7 @@ export default function Secretariaat() {
     <>
       <PageHead title={t('Secretariaat')} sub={space?.name} />
 
-      <UploadField multiple accept="application/pdf,image/*" busy={busy > 0} label={t('Sleep je brief hierheen of klik om te kiezen')} hint={t('pdf, scan of foto. De AI leest afzender, datum, kenmerk, onderwerp en termijn uit.')} onFiles={add} />
+      <UploadField multiple busy={busy > 0} label={t('Sleep je brief hierheen of klik om te kiezen')} hint={t('pdf, Word, Excel, tekst of foto. De AI leest afzender, datum, kenmerk, onderwerp en termijn uit.')} onFiles={add} />
 
       <div className="tk-tabs">
         <button className={tab === 'inbox' ? 'active' : ''} onClick={() => setTab('inbox')}>
