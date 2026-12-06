@@ -5,7 +5,7 @@ import { getTenant } from '@/lib/tenant';
 
 export const runtime = 'nodejs';
 
-export const MAX_FILE = 20 * 1024 * 1024;
+const MAX_FILE = 20 * 1024 * 1024;
 
 /** Laat de browser een brief rechtstreeks naar Vercel Blob uploaden (ook groter dan 4,5 MB), alleen in de map van het eigen kantoor. */
 export async function POST(request: Request) {
