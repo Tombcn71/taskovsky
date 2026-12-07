@@ -8,6 +8,8 @@ import { HOME_ICONS } from './components/home-icons';
 import LangSwitch from './components/LangSwitch';
 import SignupForm from './components/SignupForm';
 import HomeMock from './components/HomeMock';
+import HowItWorks from './components/HowItWorks';
+import HomeNav from './components/HomeNav';
 import Pricing from './components/Pricing';
 import HomeAuth from './components/HomeAuth';
 import { CLERK_ON } from '@/lib/clerk-config';
@@ -38,6 +40,7 @@ export default function Page() {
     <div className="hm">
       <header className="hm-wrap hm-header">
         <Wordmark size="md" />
+        <HomeNav lang={lang} />
         <div className="hm-actions">
           {CLERK_ON ? (
             <HomeAuth s={s} />
@@ -69,7 +72,7 @@ export default function Page() {
           <HomeMock m={s.mock} />
         </section>
 
-        <section className="hm-wrap hm-section">
+        <section className="hm-wrap hm-section" id="functies">
           <div className="hm-head">
             <h2>{s.flowTitle}</h2>
             <p>{s.flowLead}</p>
@@ -87,7 +90,7 @@ export default function Page() {
           </div>
         </section>
 
-        <section className="hm-wrap hm-section">
+        <section className="hm-wrap hm-section" id="ai">
           <div className="hm-ai">
             <div className="hm-head left">
               <span className="hm-sparkle" aria-hidden="true">
@@ -129,6 +132,8 @@ export default function Page() {
             </div>
           </div>
         </section>
+
+        <HowItWorks lang={lang} />
 
         <Pricing p={s.pricing} locale={lang === 'pl' ? 'pl-PL' : lang === 'en' ? 'en-GB' : 'nl-NL'} />
 

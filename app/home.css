@@ -165,3 +165,86 @@
   .hm-billing button { padding: 0 12px; font-size: 14px; }
   .hm-save { font-size: 11px; padding: 2px 6px; }
 }
+
+/* zo werkt het: levend stroomschema, donker thema uit het brandbook (#0F172A, #1E293B, #F8FAFC, #A78BFA) */
+.hm-how { scroll-margin-top: 16px; }
+.hm-map { padding: 20px; border-radius: var(--r-modal); --map-bg: #0f172a; --map-surface: #1e293b; --map-line: #334155; --map-text: #f8fafc; --map-soft: #cbd5e1; --map-muted: #94a3b8; --map-grid: #243049; --map-accent: #a78bfa; background: var(--map-bg); color: var(--map-text); box-shadow: 0 30px 60px rgba(15, 23, 42, 0.25); }
+.hm-map .r-tickets { --c: #60a5fa; }
+.hm-map .r-post { --c: #34d399; }
+.hm-map .r-letters { --c: #a78bfa; }
+.hm-map .r-quotes { --c: #fbbf24; }
+.hm-map-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.hm-map-filter button { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 1px solid var(--map-line); border-radius: 999px; background: var(--map-surface); color: var(--map-soft); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.hm-map-filter button i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.hm-map-filter button.active { border-color: var(--c, #a78bfa); color: var(--map-text); box-shadow: 0 0 0 1px var(--c, #a78bfa), 0 0 18px -4px var(--c, #a78bfa); }
+.hm-map-wide svg { display: block; width: 100%; height: auto; font-family: var(--font-ui); }
+.hm-map-phone { display: none; }
+.hm-map-phone figure { margin: 0 0 20px; }
+.hm-map-phone figcaption { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--map-muted); }
+.hm-map-phone figcaption::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.hm-map-phone svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; font-family: var(--font-ui); }
+.hm-map-node .m-name.small { font-size: 13px; }
+.hm-map-griddot { fill: var(--map-grid); }
+.hm-map-zone { fill: rgba(109, 40, 217, 0.08); stroke: #6d28d9; stroke-opacity: 0.55; stroke-dasharray: 6 6; }
+.hm-map-zonelabel { fill: var(--map-muted); font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.hm-map-zonelabel.brand { fill: var(--map-accent); }
+.hm-map-edge { transition: opacity 0.25s; }
+.hm-map-edge path { fill: none; stroke: var(--c); }
+.hm-map-edge .m-glow { stroke-width: 8; stroke-opacity: 0.12; }
+.hm-map-edge .m-line { stroke-width: 2; stroke-opacity: 0.75; stroke-dasharray: 5 7; animation: hm-flow 1s linear infinite; }
+.hm-map-edge .m-dot { fill: var(--c); filter: drop-shadow(0 0 6px var(--c)); }
+.hm-map-edge.off { opacity: 0.08; }
+@keyframes hm-flow { to { stroke-dashoffset: -24; } }
+.hm-map-node { transition: opacity 0.25s; }
+.hm-map-node .m-box { fill: var(--map-surface); stroke: var(--c); stroke-opacity: 0.5; stroke-width: 1.5; }
+.hm-map-node.hub .m-box { stroke-opacity: 1; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--c) 55%, transparent)); }
+.hm-map-node .m-ico { fill: var(--c); fill-opacity: 0.16; }
+.hm-map-node .m-glyph { fill: none; stroke: var(--c); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hm-map-node .m-name { fill: var(--map-text); font-size: 15px; font-weight: 700; }
+.hm-map-node .m-sub { fill: var(--map-muted); font-size: 12px; }
+.hm-map-node .m-done { fill: #6d28d9; }
+.hm-map-node .m-tick { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hm-map-node.off { opacity: 0.18; }
+.hm-map-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; list-style: none; }
+.hm-map-more li { padding: 6px 12px; border: 1px solid var(--map-line); border-radius: 999px; font-size: 13px; color: var(--map-soft); }
+.hm-how-note { justify-content: center; margin-top: 20px; }
+@media (max-width: 760px) {
+  .hm-map { padding: 12px; }
+  .hm-map-wide { display: none; }
+  .hm-map-phone { display: block; }
+  .hm-map-filter .hm-map-theme { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .hm-map-edge .m-line { animation: none; } .hm-map-edge .m-dot { display: none; } }
+/* lichte versie: functiekleuren uit het brandbook */
+.hm-map.light { --map-bg: #f1f5f9; --map-surface: #ffffff; --map-line: #cbd5e1; --map-text: #0f172a; --map-soft: #334155; --map-muted: #64748b; --map-grid: #cbd5e1; --map-accent: #6d28d9; box-shadow: 0 30px 60px rgba(15, 23, 42, 0.1); }
+.hm-map.light .r-tickets { --c: #1d4ed8; }
+.hm-map.light .r-post { --c: #047857; }
+.hm-map.light .r-letters { --c: #7e22ce; }
+.hm-map.light .r-quotes { --c: #92400e; }
+.hm-map-filter .hm-map-theme { margin-left: auto; }
+.hm-map-switch { position: relative; width: 30px; height: 16px; border-radius: 999px; background: var(--map-line); }
+.hm-map-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+.hm-map.light .hm-map-switch { background: #6d28d9; }
+.hm-map.light .hm-map-switch::after { transform: translateX(14px); }
+
+/* menu */
+.hm-header { position: relative; gap: 16px; }
+.hm-nav { display: flex; gap: 4px; margin-right: auto; margin-left: 24px; }
+.hm-nav a { display: inline-flex; align-items: center; height: 40px; padding: 0 12px; border-radius: var(--r-btn); color: var(--slate); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.hm-nav a:hover { background: var(--background); color: var(--royal); }
+.hm-burger { display: none; order: 3; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: var(--r-btn); background: #fff; color: var(--midnight); cursor: pointer; }
+#functies, #ai, #werkstroom, #prijzen { scroll-margin-top: 16px; }
+@media (max-width: 1000px) {
+  .hm-burger { display: grid; flex-shrink: 0; }
+  .hm-header .hm-actions { margin-left: auto; }
+  .hm-nav { display: none; position: absolute; top: 100%; left: 16px; right: 16px; z-index: 20; flex-direction: column; margin: 0; padding: 8px; border: 1px solid var(--border); border-radius: var(--r-card); background: #fff; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.14); }
+  .hm-nav.open { display: flex; }
+  .hm-nav a { height: 44px; }
+}
+@media (max-width: 480px) { .hm-header { gap: 8px; } }
+
+/* menu in het midden (computer) */
+@media (min-width: 1001px) {
+  .hm-nav { position: absolute; left: 50%; transform: translateX(-50%); margin: 0; }
+  .hm-header .hm-actions { margin-left: auto; }
+}
