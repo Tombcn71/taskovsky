@@ -1,8 +1,8 @@
 import 'server-only';
 import JSZip from 'jszip';
 
-/** Wat we uit een bestand kunnen halen: tekst, of (bij Pages, Numbers, Keynote) de voorbeeld-pdf die erin zit. */
-export type Extracted = { text: string } | { pdf: Buffer };
+/** Wat we uit een bestand kunnen halen: tekst, of (als er geen tekst te vinden is) de voorbeeldfoto die in Pages, Numbers en Keynote zit. */
+export type Extracted = { text: string } | { pdf: Buffer } | { image: Buffer };
 
 const MAX_TEXT = 120_000;
 
@@ -82,6 +82,100 @@ const rtf = (s: string) =>
     .replace(/\\[a-z]+-?\d* ?/gi, '')
     .replace(/[{}]/g, '');
 
+/** Snappy-blok uitpakken (Apple bewaart de inhoud van Pages, Numbers en Keynote zo). */
+function snappy(src: Buffer): Buffer {
+  let pos = 0;
+  let len = 0;
+  for (let shift = 0; ; shift += 7) {
+    const b = src[pos++];
+    len |= (b & 0x7f) << shift;
+    if (!(b & 0x80)) break;
+  }
+  const out = Buffer.alloc(len);
+  let o = 0;
+  while (pos < src.length && o < len) {
+    const tag = src[pos++];
+    const kind = tag & 3;
+    if (kind === 0) {
+      let n = tag >> 2;
+      if (n >= 60) {
+        const extra = n - 59;
+        n = 0;
+        for (let i = 0; i < extra; i++) n |= src[pos++] << (8 * i);
+      }
+      n += 1;
+      src.copy(out, o, pos, pos + n);
+      pos += n;
+      o += n;
+    } else {
+      let n: number;
+      let off: number;
+      if (kind === 1) {
+        n = 4 + ((tag >> 2) & 7);
+        off = ((tag >> 5) << 8) | src[pos++];
+      } else if (kind === 2) {
+        n = 1 + (tag >> 2);
+        off = src[pos] | (src[pos + 1] << 8);
+        pos += 2;
+      } else {
+        n = 1 + (tag >> 2);
+        off = src[pos] | (src[pos + 1] << 8) | (src[pos + 2] << 16) | (src[pos + 3] << 24);
+        pos += 4;
+      }
+      for (let i = 0; i < n; i++, o++) out[o] = out[o - off];
+    }
+  }
+  return out;
+}
+
+/** Een .iwa-bestand bestaat uit stukken (kop van 4 bytes + Snappy-blok); samen vormen ze berichten met tekst erin. */
+function iwaStrings(file: Buffer): string[] {
+  const parts: Buffer[] = [];
+  for (let pos = 0; pos + 4 <= file.length; ) {
+    if (file[pos] !== 0) break;
+    const n = file[pos + 1] | (file[pos + 2] << 8) | (file[pos + 3] << 16);
+    try {
+      parts.push(snappy(file.subarray(pos + 4, pos + 4 + n)));
+    } catch {
+      break;
+    }
+    pos += 4 + n;
+  }
+  const text = Buffer.concat(parts).toString('utf8');
+  // stukken leesbare tekst (letters, cijfers, leestekens, spaties, regelovergangen), geen binaire rommel
+  return [...text.matchAll(/[\p{L}\p{N}\p{P}\p{S}\p{Zs}\n\t]{4,}/gu)].map((m) => m[0].trim()).filter((x) => /\p{L}{3}|\d{2}/u.test(x));
+}
+
+const CAL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Jan', 'Feb', 'Mar', 'Apr', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'gregorian', 'latn', 'AM', 'PM', 'BC', 'AD', 'Before Christ', 'Anno Domini', 'Q1', 'Q2', 'Q3', 'Q4', '1st quarter', '2nd quarter', '3rd quarter', '4th quarter'];
+/** Vaste gegevens die Apple in elk bestand zet (maand- en dagnamen, taalcode) zijn geen inhoud. */
+const boilerplate = (piece: string) =>
+  /^[a-z]{2}_[A-Z]{2}/.test(piece) ||
+  /^\d+\.\d+$/.test(piece) ||
+  piece.split('\t').every((part) => {
+    const letters = part.replace(/[^\p{L}\p{N} ]/gu, '');
+    return CAL.some((w) => part.startsWith(w) && letters.length <= w.length + 1);
+  });
+
+const IWA_SKIP = /(DocumentStylesheet|Metadata|ViewState|AnnotationAuthorStorage|CalculationEngine|\/Tables\/Tile-)/;
+
+/** Tekst uit een Pages-, Numbers- of Keynote-bestand; zonder tekst de voorbeeldfoto als vangnet. */
+async function appleIwork(zip: JSZip): Promise<Extracted | null> {
+  const files = Object.keys(zip.files).filter((f) => /\.iwa$/.test(f) && !IWA_SKIP.test(f)).sort();
+  const seen = new Set<string>();
+  const lines: string[] = [];
+  for (const f of files) {
+    for (const piece of iwaStrings(await zip.file(f)!.async('nodebuffer'))) {
+      if (seen.has(piece) || boilerplate(piece) || !/\p{Ll}{3}/u.test(piece) || /^(Blank$|Standard TOC|iso-a\d|Application\/|\d{4}-\d{2}-\d{2}T)/.test(piece)) continue;
+      seen.add(piece);
+      lines.push(piece);
+    }
+  }
+  const text = clean(lines.join('\n'));
+  if (text.replace(/\s/g, '').length >= 20) return { text: text.slice(0, MAX_TEXT) };
+  const preview = zip.file('preview.jpg') ?? zip.file('QuickLook/Thumbnail.jpg');
+  return preview ? { image: await preview.async('nodebuffer') } : null;
+}
+
 const ext = (name: string) => name.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1] ?? '';
 const TEXT_EXT = new Set(['txt', 'csv', 'tsv', 'md', 'json', 'xml', 'log', 'ini', 'eml', 'ics', 'yml', 'yaml']);
 
@@ -118,7 +212,7 @@ export async function extractText(bytes: Buffer, name: string, mediaType: string
   }
   if (e === 'pages' || e === 'numbers' || e === 'key') {
     const pdf = await zip.file('QuickLook/Preview.pdf')?.async('nodebuffer');
-    return pdf ? { pdf } : null;
+    return pdf ? { pdf } : appleIwork(zip);
   }
   return null;
 }

@@ -358,6 +358,7 @@ const PL: Record<string, string> = {
   'Aan mij toewijzen': 'Przypisz do mnie',
   'Alles selecteren': 'Zaznacz wszystko',
   Antwoorden: 'Odpowiedz',
+  'Automatisch herkend aan het nummer of de naam. Controleer of dit klopt.': 'Rozpoznano automatycznie po numerze lub nazwie. Sprawdź, czy się zgadza.',
   'pdf, Word, Excel, tekst of foto. De AI leest afzender, datum, kenmerk, onderwerp en termijn uit.': 'PDF, Word, Excel, tekst lub zdjęcie. AI odczyta nadawcę, datę, numer sprawy, temat i termin.',
   'Van dit bestand is geen voorbeeld. Open het origineel om het te bekijken.': 'Brak podglądu tego pliku. Otwórz oryginał, aby go zobaczyć.',
   '{name}: dit bestandstype kan niet worden gelezen. Sla het op als pdf (in Pages: Bestand, Exporteer naar, PDF) of maak er een foto van.': '{name}: nie można odczytać tego typu pliku. Zapisz go jako PDF (w Pages: Plik, Eksportuj do, PDF) lub zrób zdjęcie.',

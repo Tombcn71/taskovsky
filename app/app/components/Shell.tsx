@@ -113,7 +113,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         </div>
 
       </aside>
-      <main className={isTicket ? 'tk-main wide' : 'tk-main'}>
+      <main className={isTicket || /^\/app\/secretariaat\/[^/]+$/.test(pathname) ? 'tk-main wide' : 'tk-main'}>
         <div className="tk-top-row">
           <GlobalSearch />
           <div className="tk-topbar">

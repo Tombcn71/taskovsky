@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { matchCustomer } from '../../lib/match';
 import { useWorkspace } from '../../lib/store';
 import { useConfirm, useToast } from '../../components/feedback';
 import PostFileLink from '../../components/PostFileLink';
@@ -23,6 +24,14 @@ export default function PostDetail() {
   const [checked, setChecked] = useState(false);
   const [target, setTarget] = useState('');
   const [newCustomer, setNewCustomer] = useState(false);
+  // nog geen klant gekozen? Eén keer proberen te koppelen op het nummer of de naam op de brief
+  const tried = useRef('');
+  const match = item ? matchCustomer(item, ws.customers.filter((c) => c.spaceId === item.spaceId)) : undefined;
+  useEffect(() => {
+    if (!item || item.status !== 'nieuw' || item.customerId || !match || tried.current === item.id) return;
+    tried.current = item.id;
+    update((w) => ({ ...w, post: (w.post ?? []).map((x) => (x.id === item.id ? { ...x, customerId: match.id } : x)) }));
+  }, [item, match, update]);
   if (!item) return <Empty>{t('Brief niet gevonden.')}</Empty>;
 
   const isNew = item.status === 'nieuw';
@@ -155,6 +164,7 @@ export default function PostDetail() {
                   </option>
                 ))}
               </select>
+              {isNew && match && item.customerId === match.id && <small className="tk-muted">{t('Automatisch herkend aan het nummer of de naam. Controleer of dit klopt.')}</small>}
             </label>
           </div>
           <label>

@@ -7,6 +7,7 @@ import { useToast } from '../components/feedback';
 import { Empty, PageHead, formatDate } from '../components/ui';
 import { readFile } from '../components/forms';
 import { shrinkImage } from '../lib/image';
+import { matchCustomer } from '../lib/match';
 import UploadField from '../components/UploadField';
 import type { Attachment, PostItem } from '../lib/types';
 import { uploadPresigned } from '@vercel/blob/client';
@@ -68,7 +69,9 @@ export default function Secretariaat() {
         }
         const data = (await res.json()) as { blobPath?: string; post?: Pick<PostItem, 'sender' | 'letterDate' | 'reference' | 'subject' | 'deadline' | 'text' | 'note'>; error?: string };
         if (!res.ok || !data.post) throw new Error(data.error || 'fout');
-        const item: PostItem = { id: uid(), spaceId: space.id, status: 'nieuw', file, blobPath: pathname ?? data.blobPath, ...data.post, createdAt: new Date().toISOString(), createdBy: me.id };
+        // klant alvast koppelen op het nummer (of de naam) op de brief; de medewerker controleert
+        const match = matchCustomer(data.post, ws.customers.filter((c) => c.spaceId === space.id));
+        const item: PostItem = { id: uid(), spaceId: space.id, status: 'nieuw', file, blobPath: pathname ?? data.blobPath, ...data.post, customerId: match?.id, createdAt: new Date().toISOString(), createdBy: me.id };
         update((w) => ({ ...w, post: [item, ...(w.post ?? [])] }), `Post ontvangen: ${item.subject || file.name}`);
       } catch (e) {
         toast(e instanceof Error && e.message !== 'fout' ? e.message : t('{name}: de brief kon niet worden gelezen.', { name: f.name }), 'error');

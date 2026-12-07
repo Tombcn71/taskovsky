@@ -968,3 +968,10 @@
 .tk-bigdrop:not(.compact) > label { padding: 24px 20px; }
 .tk-bigdrop:not(.compact) strong { font-size: 16px; }
 .tk-post-text { margin: 0; padding: 16px; max-height: 80vh; overflow: auto; white-space: pre-wrap; word-break: break-word; font: inherit; font-size: 14px; background: var(--card, #fff); border: 1px solid var(--line); border-radius: var(--r-card); }
+
+/* brief beoordelen: de hele breedte, het origineel krijgt de meeste ruimte */
+@media (min-width: 901px) {
+  .tk-post-split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .tk-post-doc { height: calc(100vh - 32px); }
+  .tk-post-img { height: auto; max-height: calc(100vh - 32px); }
+}

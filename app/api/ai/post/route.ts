@@ -75,7 +75,7 @@ export async function POST(req: Request) {
       // Word, Excel, tekst, Pages en meer: we halen de tekst eruit
       const ex = await extractText(bytes, name, mediaType);
       if (!ex) return NextResponse.json({ error: 'In dit bestand kon ik geen tekst vinden. Sla het op als pdf (of nieuwer formaat, zoals .docx of .xlsx) of maak er een foto van.' }, { status: 422 });
-      doc = 'pdf' in ex ? { mediaType: 'application/pdf', data: ex.pdf.toString('base64') } : { text: ex.text };
+      doc = 'pdf' in ex ? { mediaType: 'application/pdf', data: ex.pdf.toString('base64') } : 'image' in ex ? { mediaType: 'image/jpeg', data: ex.image.toString('base64') } : { text: ex.text };
     }
     const post = await readPost(doc, name, trackerFor(tenant, 'post'));
     if (store && tenant && blobEnabled()) blobPath = await saveFile(tenant.tenant, 'post', name, bytes, mediaType || 'application/octet-stream');
