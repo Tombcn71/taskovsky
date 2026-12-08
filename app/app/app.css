@@ -1008,11 +1008,8 @@
 .tk-ticketmore:empty { display: none; }
 @media (max-width: 760px) {
   .tk-phone-only { display: block !important; }
-  label.tk-massign.tk-phone-only { display: flex !important; flex-direction: column; gap: 8px; font-weight: 600; }
   .tk-desk { display: none !important; }
-  /* geen zoekbalk, spacetabbladen en menukeuzes die alleen op de computer horen */
-  .tk-main .tk-header, .tk-main .tk-search-wrap, .tk-main .tk-search-box { display: none !important; }
-  .tk-side nav a:not([href="/app"]) { display: none !important; }
+  .tk-main:has(.tk-mhome) .tk-header { display: none; }
   .tk-mhome { display: flex; flex-direction: column; gap: 20px; }
   .tk-mhome h1 { margin: 0; font-size: 24px; }
   .tk-mhome h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 17px; }
@@ -1033,7 +1030,6 @@
   .tk-mmember > button em { font-style: normal; font-size: 13px; color: var(--error); }
   .tk-mmember > button b { font-size: 20px; }
   .tk-mmember ul { margin-top: 8px; }
-  .tk-massign select { height: 44px; }
   /* bijlage over het hele scherm, met Sluiten bovenaan */
   .tk-ticket-split .tk-post-side { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; padding: 12px; background: var(--surface); }
   .tk-ticket-split .tk-post-doc { flex: 1; width: 100%; height: auto; min-height: 0; max-height: none; object-fit: contain; }

@@ -95,7 +95,7 @@ export default function TicketDetail() {
             {project && <> · {project.name}</>} · {formatDate(ticket.createdAt)}
           </p>
         </div>
-        <div className="tk-actions tk-desk">
+        <div className="tk-actions">
           {closed ? (
             <>
               <span className="tk-pill s-klaar">{ticketLabel('afgehandeld')}</span>
@@ -194,7 +194,7 @@ export default function TicketDetail() {
 
       {/* 3. drie knoppen: dit kun je met dit ticket doen */}
       {!closed && (
-        <div className="tk-tkactions tk-desk">
+        <div className="tk-tkactions">
           <DocMenu ticketId={ticket.id} />
           <button className="tk-btn outline" onClick={() => setPanel(panel === 'opvragen' ? '' : 'opvragen')}>
             {t('Documenten opvragen')}
@@ -206,30 +206,14 @@ export default function TicketDetail() {
       )}
 
       {/* 4. alleen zichtbaar als er iets in staat of als je erom vraagt */}
-      <div className="tk-desk tk-ticketmore">
+      <div className="tk-ticketmore">
         {((ticket.checklist ?? []).length > 0 || panel === 'opvragen') && <Checklist ticket={ticket} startEditing={panel === 'opvragen'} />}
         {(hasTime || panel === 'tijd') && <TimeTracker ticketId={ticket.id} initialAdding={panel === 'tijd' && !hasTime} />}
         <TicketDocs ticket={ticket} />
       </div>
 
       {/* 5. de rest, dichtgeklapt */}
-      {isOwner && !closed && (
-        <label className="tk-card tk-phone-only tk-massign">
-          {t('Toewijzen aan')}
-          <select value={ticket.assigneeId ?? ''} onChange={(e) => patch({ assigneeId: e.target.value || undefined }, `Verantwoordelijke: ${memberName(e.target.value)}`)}>
-            <option value="">—</option>
-            {ws.members
-              .filter((m) => m.status === 'actief')
-              .map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-          </select>
-        </label>
-      )}
-
-      <details className="tk-card tk-details tk-desk">
+      <details className="tk-card tk-details">
         <summary>
           <strong>{t('Details')}</strong>
           <span className="tk-muted">{summary}</span>
@@ -370,7 +354,7 @@ export default function TicketDetail() {
       </details>
 
       {isOwner && (
-        <div className="tk-actions tk-desk">
+        <div className="tk-actions">
           <button className="tk-btn danger" onClick={remove}>
             {t('Ticket verwijderen')}
           </button>
