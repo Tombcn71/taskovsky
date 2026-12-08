@@ -63,7 +63,7 @@ export default function MobileHome() {
       {isOwner && unassigned.length > 0 && (
         <section>
           <h2>
-            {t('Niet verdeeld')} <b>{unassigned.length}</b>
+            {t('Open tickets')} <b>{unassigned.length}</b>
           </h2>
           <ul>{unassigned.map((x) => card(x, true))}</ul>
         </section>
@@ -71,14 +71,14 @@ export default function MobileHome() {
 
       <section>
         <h2>
-          {t('Op jouw bordje')} <b>{mine.length}</b>
+          {t('Mijn tickets')} <b>{mine.length}</b>
         </h2>
         {mine.length === 0 ? <p className="tk-muted">{t('Niets. Alles loopt.')}</p> : <ul>{mine.map((x) => card(x))}</ul>}
       </section>
 
       {isOwner && team.some((m) => m.id !== me.id) && (
         <section>
-          <h2>{t('Team')}</h2>
+          <h2>{t('Team tickets')}</h2>
           {team
             .filter((m) => m.id !== me.id)
             .map((m) => {
