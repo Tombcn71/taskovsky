@@ -975,3 +975,27 @@
   .tk-post-doc { height: calc(100vh - 32px); }
   .tk-post-img { height: auto; max-height: calc(100vh - 32px); }
 }
+
+/* team: status, rol en verwijderen op één regel; checklist: veld met knop ernaast */
+.tk-row-actions { flex-wrap: nowrap; align-items: center; justify-content: flex-end; }
+.tk-row-actions select { width: auto; }
+.tk-checklist .tk-inline-add { display: flex; gap: 8px; }
+.tk-checklist .tk-inline-add input { flex: 1; min-width: 0; }
+@media (max-width: 520px) { .tk-row-actions { flex-wrap: wrap; } }
+
+/* tijdboekingen in kolommen */
+.tk-time-list li { gap: 12px; }
+.tk-time-list li > div.tk-time-row:first-child { flex: 1; min-width: 0; display: grid; grid-template-columns: 56px 92px minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; justify-items: start; text-align: left; gap: 10px; }
+.tk-time-row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.tk-time-row .tk-time-noteinput { width: 100%; min-width: 0; padding: 6px 10px; font-size: 14px; }
+@media (max-width: 700px) { .tk-time-list li > div.tk-time-row:first-child { grid-template-columns: 1fr 1fr; row-gap: 4px; } .tk-time-row .tk-time-noteinput { grid-column: 1 / -1; } }
+/* ticket met een brief: hele breedte, brief rechts */
+.tk-main:has(.tk-ticket-split) { max-width: none; }
+.tk-ticket-split > .tk-ticketpage { min-width: 0; }
+.tk-preview-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.tk-preview-bar strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* toegang per medewerker */
+.tk-access-list { display: flex; flex-direction: column; gap: 14px; margin: 14px 0; padding: 0; list-style: none; }
+.tk-access-customers { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0 28px; }
+.tk-access-customers select { max-width: 260px; }

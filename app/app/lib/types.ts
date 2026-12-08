@@ -6,6 +6,8 @@ export interface Member {
   email: string;
   role: Role;
   status: 'actief' | 'uitgenodigd';
+  /** Per space: alleen deze klanten (geen sleutel voor een space = alle klanten daarin). */
+  limits?: Record<string, string[]>;
   /** Weekrooster: per weekdag (0 = zondag … 6 = zaterdag) van/tot en pauze in minuten. */
   schedule?: WeekSchedule;
   /** Afwijkingen op datum (vrije dag of andere tijden). */

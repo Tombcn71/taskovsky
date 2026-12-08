@@ -24,9 +24,9 @@ export default function VoiceTicket() {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [p, setP] = useState<Proposal | null>(null);
-  const { listening, canSpeak, toggle, stop } = useSpeech(
+  const { listening, canSpeak, toggle, stop, interim } = useSpeech(
     (s) => setText((n) => `${n}${n && !n.endsWith(' ') ? ' ' : ''}${s}`),
-    () => toast(t('De microfoon werkt niet. Controleer of de browser toegang heeft.'), 'error'),
+    (message) => toast(message, 'error'),
   );
   const customers = ws.customers.filter((c) => c.spaceId === ws.currentSpaceId);
   const team = ws.members.filter((m) => m.status === 'actief');
@@ -97,6 +97,7 @@ export default function VoiceTicket() {
         <>
           <p className="tk-muted">{t('Zeg bijvoorbeeld: nieuw ticket voor Jansen, aangifte 2024, deadline vrijdag, geef aan Balthasar.')}</p>
           <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} />
+          {listening && <p className="tk-note">{interim || t('Ik luister…')}</p>}
           <div className="tk-actions">
             <button type="button" className={listening ? 'tk-btn outline tk-mic on' : 'tk-btn outline tk-mic'} onClick={canSpeak ? toggle : () => toast(t('Inspreken werkt in Chrome en Safari. Open de app in een van die browsers.'), 'error')} aria-label={listening ? t('Stop met luisteren') : t('Inspreken')} title={listening ? t('Stop met luisteren') : t('Inspreken')}>
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

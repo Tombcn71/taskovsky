@@ -5,7 +5,7 @@ import type { PostItem } from '../lib/types';
 import { t } from '../lib/i18n';
 
 /** Het origineel van een brief naast de gegevens: pdf of afbeelding, uit Blob of uit de gegevens zelf. */
-export default function PostPreview({ item }: { item: PostItem }) {
+export default function PostPreview({ item }: { item: Pick<PostItem, 'file' | 'blobPath'> & { text?: string } }) {
   const [url, setUrl] = useState('');
   const [failed, setFailed] = useState(false);
   const viewable = item.file.mediaType === 'application/pdf' || item.file.mediaType.startsWith('image/');

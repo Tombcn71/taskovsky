@@ -39,6 +39,8 @@ export const members = pgTable(
     schedule: jsonb('schedule'),
     exceptions: jsonb('exceptions'),
     reminder: jsonb('reminder'),
+    // per space de klanten die deze medewerker mag zien (leeg = alle)
+    limits: jsonb('limits'),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.id] }), index('members_org_idx').on(t.orgId)],
 );

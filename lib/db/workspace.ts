@@ -7,6 +7,7 @@ import { and, desc, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
 import type { PgTable } from 'drizzle-orm/pg-core';
 import { removeFiles } from '@/lib/blob';
+import { restrictWorkspace } from '@/app/app/lib/access';
 import { db, activity, agreements, postItems, quotes, timeEntries, customers, documents, letters, members, projects, spaceMembers, spaces, tasks, templates, tickets, workspaces } from './index';
 import type { Changes } from './changes';
 import { PLANS, TRIAL_DAYS } from '../plans';
@@ -95,7 +96,7 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
     lettersByTicket.set(x.ticketId, list);
   }
 
-  return {
+  const result: Workspace = {
     orgName: ws.name,
     taxIdsVisible,
     staffSeesTaxIds: ws.staffSeesTaxIds,
@@ -110,6 +111,7 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
       schedule: (x.schedule as WeekSchedule | null) ?? undefined,
       exceptions: (x.exceptions as ScheduleException[] | null) ?? undefined,
       reminder: (x.reminder as ReminderSettings | null) ?? undefined,
+      limits: (x.limits as Record<string, string[]> | null) ?? undefined,
     })),
     timeEntries: te.map((x) => ({
       id: x.id,
@@ -224,6 +226,8 @@ export async function loadWorkspace(tenant: string, clerkUserId: string, email: 
     })),
     log: a.map((x) => ({ at: x.at.toISOString(), userId: x.userId, text: x.text })),
   };
+  // wat een medewerker niet mag zien, gaat niet naar de browser
+  return restrictWorkspace(result, result.members.find((x) => x.id === me.id));
 }
 
 /** Mag deze gebruiker het BSN en het omzetbelastingnummer van klanten zien en wijzigen? */
@@ -246,7 +250,7 @@ export async function applyChanges(tenant: string, c: Changes, canSeeTax = true)
       stmts.push(db.delete(spaceMembers).where(and(eq(spaceMembers.orgId, tenant), inArray(spaceMembers.memberId, c.members.delete))));
     }
     if (c.members.upsert.length)
-      stmts.push(upsert(members, c.members.upsert.map((x) => ({ ...org, id: x.id, name: x.name, email: x.email, role: x.role, status: x.status, schedule: x.schedule ?? null, exceptions: x.exceptions ?? null, reminder: x.reminder ?? null })), ['clerkUserId']));
+      stmts.push(upsert(members, c.members.upsert.map((x) => ({ ...org, id: x.id, name: x.name, email: x.email, role: x.role, status: x.status, schedule: x.schedule ?? null, exceptions: x.exceptions ?? null, reminder: x.reminder ?? null, limits: x.limits ?? null })), ['clerkUserId']));
   }
 
   if (c.spaces) {

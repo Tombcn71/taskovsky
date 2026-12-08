@@ -15,9 +15,9 @@ export default function ReplyBox({ ticket }: { ticket: Ticket }) {
   const [notes, setNotes] = useState('');
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState<'' | 'draft' | 'send'>('');
-  const { listening, canSpeak, toggle: toggleMic, stop } = useSpeech(
+  const { listening, canSpeak, toggle: toggleMic, stop, interim } = useSpeech(
     (text) => setNotes((n) => `${n}${n && !n.endsWith(' ') ? ' ' : ''}${text}`),
-    () => toast(t('De microfoon werkt niet. Controleer of de browser toegang heeft.'), 'error'),
+    (message) => toast(message, 'error'),
   );
 
   const customer = customerFor(ticket);
@@ -83,6 +83,7 @@ export default function ReplyBox({ ticket }: { ticket: Ticket }) {
         <>
           <p className="tk-muted">{t('Zeg of typ kort wat je wilt antwoorden. De AI maakt er een nette mail van.')}</p>
           <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('Bijv. stuur de papieren voor vrijdag op')} />
+          {listening && <p className="tk-note">{interim || t('Ik luister…')}</p>}
           <div className="tk-actions">
             <button type="button" className={listening ? 'tk-btn outline tk-mic on' : 'tk-btn outline tk-mic'} onClick={canSpeak ? toggleMic : () => toast(t('Inspreken werkt in Chrome en Safari. Open de app in een van die browsers.'), 'error')} aria-label={listening ? t('Stop met luisteren') : t('Inspreken')} title={listening ? t('Stop met luisteren') : t('Inspreken')}>
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

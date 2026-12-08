@@ -21,7 +21,7 @@ export function useNow(ms = 20000) {
 /** Timer en tijdboekingen bij één ticket of één taak. */
 export default function TimeTracker({ ticketId, taskId, initialAdding = false }: { ticketId?: string; taskId?: string; initialAdding?: boolean }) {
   const { ws: all } = useStore();
-  const { me, update, uid, memberName } = useWorkspace();
+  const { me, isOwner, update, uid, memberName } = useWorkspace();
   const toast = useToast();
   const confirm = useConfirm();
   // een lopende timer tikt elke seconde, anders volstaat elke 20 seconden
@@ -121,15 +121,26 @@ export default function TimeTracker({ ticketId, taskId, initialAdding = false }:
             .sort((a, b) => b.date.localeCompare(a.date))
             .map((e) => (
               <li key={e.id}>
-                <div>
+                <div className="tk-time-row">
                   <strong>
                     {e.running ? fmtClock(entryMinutes(e, now)) : fmtMin(entryMinutes(e, now))}
                     {e.running && <span className="tk-pill s-bezig">{t('loopt')}</span>}
                   </strong>
-                  <small>
-                    {formatDate(e.date)} · {memberName(e.memberId)}
-                    {e.note && ` · ${e.note}`}
-                  </small>
+                  <span>{formatDate(e.date)}</span>
+                  <span>{memberName(e.memberId)}</span>
+                  <input
+                    className="tk-time-noteinput"
+                    key={e.note}
+                    defaultValue={e.note}
+                    placeholder={t('+ Toelichting')}
+                    aria-label={t('Toelichting')}
+                    disabled={e.memberId !== me.id && !isOwner}
+                    onKeyDown={(k) => k.key === 'Enter' && k.currentTarget.blur()}
+                    onBlur={(ev) => {
+                      const note = ev.target.value.trim();
+                      if (note !== e.note) update((w) => ({ ...w, timeEntries: (w.timeEntries ?? []).map((x) => (x.id === e.id ? { ...x, note } : x)) }), 'Toelichting bij tijd aangepast');
+                    }}
+                  />
                 </div>
                 {e.memberId === me.id && !e.running && (
                   <button className="tk-btn danger" onClick={() => remove(e)} aria-label={t('Verwijderen')}>

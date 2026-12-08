@@ -4,12 +4,13 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useWorkspace } from '../../lib/store';
-import type { Ticket, TicketStatus } from '../../lib/types';
+import type { Attachment, Ticket, TicketStatus } from '../../lib/types';
 import TicketDocs, { DocMenu } from '../../components/TicketDocs';
 import TimeTracker from '../../components/TimeTracker';
 import CloseTicket from '../../components/CloseTicket';
 import ReplyBox from '../../components/ReplyBox';
 import ArchiveFile from '../../components/ArchiveFile';
+import PostPreview from '../../components/PostPreview';
 import PostFileLink from '../../components/PostFileLink';
 import Checklist from '../../components/Checklist';
 import CustomerPicker from '../../components/CustomerPicker';
@@ -31,6 +32,7 @@ export default function TicketDetail() {
   const [panel, setPanel] = useState<'' | 'opvragen' | 'tijd'>('');
   const [doneText, setDoneText] = useState('');
   const [reply, setReply] = useState('');
+  const [shown, setShown] = useState<{ file: Attachment; blobPath?: string } | null>(null);
   const ticket = ws.tickets.find((x) => x.id === id);
   // geopend = niet meer nieuw
   useEffect(() => {
@@ -74,7 +76,10 @@ export default function TicketDetail() {
   ];
   const summary = [memberName(ticket.assigneeId ?? '') !== '—' ? memberName(ticket.assigneeId ?? '') : t('Geen verantwoordelijke'), t(ticket.priority === 'hoog' ? 'Hoog' : ticket.priority === 'laag' ? 'Laag' : 'Normaal'), ticket.dueDate ? `${t('Termijn')} ${formatDate(ticket.dueDate)}` : ''].filter(Boolean).join(' · ');
 
-  return (
+  // brieven uit het Secretariaat bij dit ticket: de gekozen (of eerste) brief staat rechts in beeld
+  const letters = (ticket.postIds ?? []).map((pid) => ws.post?.find((x) => x.id === pid)).filter((x) => x !== undefined);
+
+  const page = (
     <div className="tk-ticketpage">
       <Link href="/app/tickets" className="tk-back">
         {t('← Tickets')}
@@ -126,14 +131,18 @@ export default function TicketDetail() {
         {ticket.attachment && (
           <p className="tk-file">
             <span>📄 {ticket.attachment.name}</span>
-            <FileLink file={ticket.attachment} label={t('Bekijken')} />
+            <button type="button" className="tk-btn" onClick={() => setShown({ file: ticket.attachment! })}>
+              {t('Bekijken')}
+            </button>
             <ArchiveFile ticket={ticket} file={ticket.attachment} />
           </p>
         )}
         {(ticket.files ?? []).map((f) => (
           <p key={f.name} className="tk-file">
             <span>📄 {f.name}</span>
-            <FileLink file={f} label={t('Bekijken')} />
+            <button type="button" className="tk-btn" onClick={() => setShown({ file: f })}>
+              {t('Bekijken')}
+            </button>
             <ArchiveFile ticket={ticket} file={f} />
           </p>
         ))}
@@ -146,7 +155,9 @@ export default function TicketDetail() {
               ✉️ <Link href={`/app/secretariaat/${x.id}`}>{x.subject || x.file.name}</Link>
               <span className="tk-muted"> · {[x.sender, x.reference, x.letterDate && formatDate(x.letterDate)].filter(Boolean).join(' · ')}</span>
             </span>
-            <PostFileLink item={x} label={t('Bekijken')} />
+            <button type="button" className="tk-btn" onClick={() => setShown(x)}>
+              {t('Bekijken')}
+            </button>
           </p>
         </section>
       ))}
@@ -342,6 +353,25 @@ export default function TicketDetail() {
       )}
 
       <CloseTicket ticket={ticket} open={closing} onClose={() => setClosing(false)} />
+    </div>
+  );
+
+  if (!shown) return page;
+  return (
+    <div className="tk-post-split tk-ticket-split">
+      {page}
+      <aside className="tk-post-side">
+        <div className="tk-preview-bar">
+          <strong>{shown.file.name}</strong>
+          <span className="tk-actions">
+            <PostFileLink item={shown} label={t('Downloaden')} />
+            <button type="button" className="tk-btn" onClick={() => setShown(null)}>
+              {t('Sluiten')}
+            </button>
+          </span>
+        </div>
+        <PostPreview item={shown} />
+      </aside>
     </div>
   );
 }

@@ -37,8 +37,11 @@ export default function Checklist({ ticket, startEditing = false }: { ticket: Ti
   }
 
   function request() {
-    if (items.length === 0) return toast(t('Voeg eerst minstens één document toe aan de checklist.'), 'error');
-    save(items, { requestToken: ticket.requestToken ?? token(), requestSentAt: new Date().toISOString(), status: ticket.status === 'open' ? 'bezig' : ticket.status }, `Documenten opgevraagd: ${ticket.subject}`);
+    // wat nog in het veld staat (zonder Enter) hoort er ook bij
+    const list = label.trim() ? [...items, { id: uid(), label: label.trim() }] : items;
+    if (list.length === 0) return toast(t('Voeg eerst minstens één document toe aan de checklist.'), 'error');
+    setLabel('');
+    save(list, { requestToken: ticket.requestToken ?? token(), requestSentAt: new Date().toISOString(), status: ticket.status === 'open' ? 'bezig' : ticket.status }, `Documenten opgevraagd: ${ticket.subject}`);
     setEditing(false);
   }
 
@@ -95,7 +98,11 @@ export default function Checklist({ ticket, startEditing = false }: { ticket: Ti
         }}
       >
         <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder={t('+ Document toevoegen, bijv. Aanslag inkomstenbelasting 2025')} />
+        <button className="tk-btn" disabled={!label.trim()}>
+          {t('Toevoegen')}
+        </button>
       </form>
+      <p className="tk-note">{t('Je kunt meer documenten onder elkaar zetten: typ er een en druk op Enter of Toevoegen.')}</p>
       {!ticket.requestToken ? (
         <div className="tk-actions">
           <button className="tk-btn primary" onClick={request}>

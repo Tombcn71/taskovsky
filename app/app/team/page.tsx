@@ -7,6 +7,7 @@ import { PageHead } from '../components/ui';
 import { t } from '../lib/i18n';
 import { CLERK_ON } from '@/lib/clerk-config';
 import { useConfirm, useToast } from '../components/feedback';
+import AccessDialog from '../components/AccessDialog';
 
 export default function Team() {
   const { ws, me, update, uid } = useWorkspace();
@@ -15,6 +16,7 @@ export default function Team() {
     const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [role, setRole] = useState<Role>('medewerker');
+  const [accessFor, setAccessFor] = useState('');
   const isOwner = me.role === 'eigenaar';
 
   async function invite(e: FormEvent) {
@@ -85,7 +87,7 @@ export default function Team() {
                   <small>{m.email}</small>
                 </div>
               </div>
-              <div className="tk-actions">
+              <div className="tk-actions tk-row-actions">
                 {m.status === 'uitgenodigd' && <span className="tk-pill s-bezig">{t('Uitgenodigd')}</span>}
                 {isOwner && m.id !== me.id ? (
                   <>
@@ -93,6 +95,11 @@ export default function Team() {
                       <option value="medewerker">{t('Medewerker')}</option>
                       <option value="eigenaar">{t('Eigenaar')}</option>
                     </select>
+                    {m.role !== 'eigenaar' && (
+                      <button className="tk-btn" onClick={() => setAccessFor(m.id)}>
+                        {t('Toegang')}
+                      </button>
+                    )}
                     <button className="tk-btn danger" onClick={() => removeMember(m.id)}>
                       ×
                     </button>
@@ -105,6 +112,7 @@ export default function Team() {
           ))}
         </ul>
       </section>
+      {accessFor && ws.members.find((m) => m.id === accessFor) && <AccessDialog member={ws.members.find((m) => m.id === accessFor)!} onClose={() => setAccessFor('')} />}
     </>
   );
 }

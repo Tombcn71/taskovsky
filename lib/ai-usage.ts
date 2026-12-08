@@ -1,4 +1,5 @@
 import 'server-only';
+import { after } from 'next/server';
 import { and, eq, gte, sql } from 'drizzle-orm';
 import { aiUsage, db, members } from './db';
 import type { Track } from './ai';
@@ -9,15 +10,16 @@ export type AiKind = 'aanslag' | 'brief' | 'contract' | 'velden' | 'antwoord' | 
 /** Geeft de functie waarmee een AI-aanroep zichzelf meldt. Zonder ingelogde gebruiker (lokaal) wordt niets vastgelegd. */
 export function trackerFor(tenant: { tenant: string; userId: string } | null, kind: AiKind): Track | undefined {
   if (!tenant) return undefined;
+  // after(): de server blijft wakker tot de telling is weggeschreven (anders gaat hij op Vercel verloren)
   return (usage) => {
-    void (async () => {
+    after(async () => {
       try {
         const [m] = await db.select({ id: members.id }).from(members).where(and(eq(members.orgId, tenant.tenant), eq(members.clerkUserId, tenant.userId)));
         await db.insert(aiUsage).values({ orgId: tenant.tenant, id: uid(), memberId: m?.id ?? null, kind, inputTokens: usage.input_tokens ?? 0, outputTokens: usage.output_tokens ?? 0 });
       } catch (e) {
         console.error('AI-gebruik vastleggen mislukt', e);
       }
-    })();
+    });
   };
 }
 

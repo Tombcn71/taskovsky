@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useRef } from 'react';
 import { useWorkspace } from '../lib/store';
 import type { Ticket } from '../lib/types';
 import { t } from '../lib/i18n';
@@ -8,8 +9,23 @@ import { Done, formatDate } from './ui';
 
 /** Menu "Document maken": brief, contract of document uit een sjabloon. */
 export function DocMenu({ ticketId }: { ticketId: string }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  // het menu sluit als je ernaast klikt of op Escape drukt
+  useEffect(() => {
+    const close = (e: Event) => {
+      const el = ref.current;
+      if (!el?.open) return;
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !el.contains(e.target as Node)) el.open = false;
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, []);
   return (
-    <details className="tk-menu">
+    <details className="tk-menu" ref={ref}>
       <summary className="tk-btn outline">{t('Document maken')} ▾</summary>
       <div className="tk-menu-list">
         <Link href={`/app/documenten/nieuw?soort=brief&ticket=${ticketId}`}>{t('Brief')}</Link>

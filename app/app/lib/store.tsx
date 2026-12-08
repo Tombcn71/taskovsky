@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CLERK_ON } from '@/lib/clerk-config';
 import { diffWorkspace } from './sync';
+import { restrictWorkspace } from './access';
 import { logToToast, useToast } from '../components/feedback';
 import { t } from './i18n';
 import { createWorkspace, uid } from './seed';
@@ -193,9 +194,10 @@ export function useStore() {
 
 /** Workspace + ingelogde gebruiker; alleen te gebruiken binnen de ingelogde shell. */
 export function useWorkspace() {
-  const { ws: all, update } = useStore();
-  if (!all) throw new Error('Geen workspace');
-  const me = all.members.find((m) => m.id === all.currentUserId)!;
+  const { ws: full, update } = useStore();
+  if (!full) throw new Error('Geen workspace');
+  const me = full.members.find((m) => m.id === full.currentUserId)!;
+  const all = restrictWorkspace(full, me);
   const isOwner = me?.role === 'eigenaar';
   const spaces = all.spaces.filter((s) => isOwner || s.memberIds.includes(me?.id ?? ''));
   const active = spaces.filter((s) => !s.inactive);
