@@ -130,18 +130,13 @@ function phonePath(a: Spot, b: Spot) {
   return `M ${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}`;
 }
 
-function Edge({ id, d, className }: { id: string; d: string; className: string }) {
+/** De stippen zijn een stippellijn met ronde uiteinden die met CSS schuift: dat werkt ook in Safari op de iPhone. */
+function Edge({ d, className }: { d: string; className: string }) {
   return (
     <g className={`hm-map-edge ${className}`}>
-      <path id={id} d={d} className="m-glow" />
+      <path d={d} className="m-glow" />
       <path d={d} className="m-line" />
-      {[0, 1, 2].map((i) => (
-        <circle key={i} r={i === 0 ? 5 : 3.5} className="m-dot">
-          <animateMotion dur="3s" begin={`-${i}s`} repeatCount="indefinite">
-            <mpath href={`#${id}`} />
-          </animateMotion>
-        </circle>
-      ))}
+      <path d={d} className="m-dot" />
     </g>
   );
 }
@@ -320,7 +315,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
             <text x="958" y="128" className="hm-map-zonelabel">{s.zones[2]}</text>
 
             {EDGES.map(([from, to, routes]) => (
-              <Edge key={`${from}-${to}`} id={`hm-e-${from}-${to}`} d={path(NODES[from], NODES[to])} className={`${tone(routes)}${on(routes) ? '' : ' off'}`} />
+              <Edge key={`${from}-${to}`} d={path(NODES[from], NODES[to])} className={`${tone(routes)}${on(routes) ? '' : ' off'}`} />
             ))}
 
             {(Object.keys(NODES) as Id[]).map((id) => {
@@ -339,7 +334,7 @@ export default function HowItWorks({ lang }: { lang: Lang }) {
                 <figcaption>{s.routes[r]}</figcaption>
                 <svg viewBox={`0 0 390 ${f.h}`} role="img" aria-label={s.routes[r]}>
                   {f.edges.map(([from, to]) => (
-                    <Edge key={`${from}-${to}`} id={`hm-p-${r}-${from}-${to}`} d={phonePath(spot(from), spot(to))} className={`r-${r}`} />
+                    <Edge key={`${from}-${to}`} d={phonePath(spot(from), spot(to))} className={`r-${r}`} />
                   ))}
                   {f.nodes.map(([id, x, y, compact]) => (
                     <Box key={id} id={id} x={x} y={y} text={s.nodes[id]} compact={compact} width={PW} className={`r-${r}`} />

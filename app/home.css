@@ -192,9 +192,11 @@
 .hm-map-edge path { fill: none; stroke: var(--c); }
 .hm-map-edge .m-glow { stroke-width: 8; stroke-opacity: 0.12; }
 .hm-map-edge .m-line { stroke-width: 2; stroke-opacity: 0.75; stroke-dasharray: 5 7; animation: hm-flow 1s linear infinite; }
-.hm-map-edge .m-dot { fill: var(--c); filter: drop-shadow(0 0 6px var(--c)); }
+.hm-map-edge .m-dot { stroke-width: 9; stroke-linecap: round; stroke-dasharray: 0.1 70; -webkit-animation: hm-dots 1.6s linear infinite; animation: hm-dots 1.6s linear infinite; }
+@-webkit-keyframes hm-dots { from { stroke-dashoffset: 70.1; } to { stroke-dashoffset: 0; } }
+@keyframes hm-dots { from { stroke-dashoffset: 70.1; } to { stroke-dashoffset: 0; } }
 .hm-map-edge.off { opacity: 0.08; }
-@keyframes hm-flow { to { stroke-dashoffset: -24; } }
+@keyframes hm-flow { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
 .hm-map-node { transition: opacity 0.25s; }
 .hm-map-node .m-box { fill: var(--map-surface); stroke: var(--c); stroke-opacity: 0.5; stroke-width: 1.5; }
 .hm-map-node.hub .m-box { stroke-opacity: 1; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--c) 55%, transparent)); }
@@ -214,7 +216,7 @@
   .hm-map-phone { display: block; }
   .hm-map-filter .hm-map-theme { margin-left: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .hm-map-edge .m-line { animation: none; } .hm-map-edge .m-dot { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hm-map-edge .m-line, .hm-map-edge .m-dot { -webkit-animation: none; animation: none; } }
 /* lichte versie: functiekleuren uit het brandbook */
 .hm-map.light { --map-bg: #f1f5f9; --map-surface: #ffffff; --map-line: #cbd5e1; --map-text: #0f172a; --map-soft: #334155; --map-muted: #64748b; --map-grid: #cbd5e1; --map-accent: #6d28d9; box-shadow: 0 30px 60px rgba(15, 23, 42, 0.1); }
 .hm-map.light .r-tickets { --c: #1d4ed8; }
