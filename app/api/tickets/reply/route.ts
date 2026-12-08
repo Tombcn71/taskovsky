@@ -14,7 +14,7 @@ const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 export async function POST(req: Request) {
   const tenant = CLERK_ON ? await getTenant() : null;
   if (!tenant) return NextResponse.json({ error: 'Versturen kan alleen als je bent ingelogd.' }, { status: 401 });
-  const b = (await req.json()) as { spaceId?: string; to?: string; subject?: string; text?: string; replyTo?: string[] };
+  const b = (await req.json()) as { spaceId?: string; to?: string; subject?: string; text?: string; replyTo?: string[]; fresh?: boolean };
   if (!b.to || !EMAIL.test(b.to)) return NextResponse.json({ error: 'De klant heeft geen geldig e-mailadres.' }, { status: 400 });
   if (!b.text?.trim()) return NextResponse.json({ error: 'Het antwoord is leeg.' }, { status: 400 });
   const [space] = await db
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
       from: `${space.name.replace(/["<>\r\n]/g, '')} <${address}>`,
       to: [b.to],
       replyTo: address,
-      subject: /^re:/i.test(subject) ? subject : `Re: ${subject}`,
+      subject: b.fresh || /^re:/i.test(subject) ? subject : `Re: ${subject}`,
       text: b.text.trim().slice(0, 20000),
       headers,
     });

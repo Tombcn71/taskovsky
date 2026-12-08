@@ -9,6 +9,7 @@ import TicketDocs, { DocMenu } from '../../components/TicketDocs';
 import TimeTracker from '../../components/TimeTracker';
 import CloseTicket from '../../components/CloseTicket';
 import ReplyBox from '../../components/ReplyBox';
+import SendToCustomer from '../../components/SendToCustomer';
 import ArchiveFile from '../../components/ArchiveFile';
 import PostPreview from '../../components/PostPreview';
 import PostFileLink from '../../components/PostFileLink';
@@ -179,7 +180,13 @@ export default function TicketDetail() {
             </button>
           </header>
           <p className="tk-message">{ticket.closingMessage}</p>
-          <p className="tk-note">{t('Versturen per e-mail volgt zodra het domein is gekoppeld. Tot die tijd kun je het bericht kopiëren.')}</p>
+          <div className="tk-actions">
+            <SendToCustomer
+              ticket={ticket}
+              subject={ticket.subject}
+              text={`${ticket.closingMessage}${ticket.ratingRequested && ticket.ratingToken ? `\n\n${t(ticketType(ticket.type).ratingQuestion)}\n${typeof window === 'undefined' ? '' : window.location.origin}/beoordeling/${ticket.ratingToken}` : ''}`}
+            />
+          </div>
         </section>
       )}
 

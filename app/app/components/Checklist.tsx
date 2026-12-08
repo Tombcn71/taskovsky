@@ -6,6 +6,7 @@ import type { ChecklistItem, CustomerLang, Ticket } from '../lib/types';
 import { t } from '../lib/i18n';
 import { token } from '../lib/tickets';
 import FileLink from './FileLink';
+import SendToCustomer from './SendToCustomer';
 import { useToast } from './feedback';
 import { Done, formatDate } from './ui';
 
@@ -116,6 +117,7 @@ export default function Checklist({ ticket, startEditing = false }: { ticket: Ti
             <textarea rows={7} readOnly value={message} />
           </label>
           <div className="tk-actions">
+            <SendToCustomer ticket={ticket} subject={ticket.subject} text={message} onSent={() => save(items, { requestSentAt: new Date().toISOString() })} />
             <button
               className="tk-btn"
               onClick={() =>
@@ -131,7 +133,6 @@ export default function Checklist({ ticket, startEditing = false }: { ticket: Ti
               {t('Klantweergave openen')}
             </a>
           </div>
-          <p className="tk-note">{t('Versturen per e-mail volgt zodra het domein is gekoppeld. Tot die tijd kun je het bericht kopiëren.')}</p>
         </div>
       )}
     </section>
