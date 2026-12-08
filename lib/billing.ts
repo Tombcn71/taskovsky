@@ -53,6 +53,16 @@ async function docsThisMonth(tenant: string) {
   return (d?.n ?? 0) + (l?.n ?? 0);
 }
 
+/** E-mailadressen (instelling OWNER_EMAILS, met komma's) van wie het kantoor altijd gratis en zonder limieten werkt. */
+const freeEmails = () => (process.env.OWNER_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+
+async function isFree(tenant: string) {
+  const list = freeEmails();
+  if (!list.length) return false;
+  const owners = await db.select({ email: members.email }).from(members).where(and(eq(members.orgId, tenant), eq(members.role, 'eigenaar')));
+  return owners.some((o) => list.includes(o.email.toLowerCase()));
+}
+
 export async function getBilling(tenant: string, clerkUserId: string): Promise<BillingState | null> {
   const [w] = await db.select().from(workspaces).where(eq(workspaces.id, tenant));
   if (!w) return null;
@@ -64,16 +74,17 @@ export async function getBilling(tenant: string, clerkUserId: string): Promise<B
   const active =
     status === 'trial' || status === 'active' || status === 'past_due' || (status === 'canceled' && !!w.currentPeriodEnd && w.currentPeriodEnd.getTime() > now);
   const plan = planById(w.plan);
+  const free = await isFree(tenant);
   return {
     plan: plan.id,
     interval: w.interval as Interval,
-    status,
+    status: free ? 'free' : status,
     trialEndsAt: trialEndsAt.toISOString(),
     currentPeriodEnd: w.currentPeriodEnd?.toISOString() ?? null,
-    active,
+    active: free || active,
     isOwner: await isOwner(tenant, clerkUserId),
-    spacesLimit: plan.spaces,
-    docsLimit: plan.docs,
+    spacesLimit: free ? 1000 : plan.spaces,
+    docsLimit: free ? 1_000_000 : plan.docs,
     docsUsed: await docsThisMonth(tenant),
   };
 }

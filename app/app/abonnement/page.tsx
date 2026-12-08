@@ -83,6 +83,7 @@ export default function Abonnement() {
     canceled: t('Opgezegd. Je kunt taskovsky gebruiken tot {date}.', { date: fmtDate(billing.currentPeriodEnd) }),
     past_due: t('De laatste betaling is mislukt. Mollie probeert het opnieuw; controleer je betaalgegevens.'),
     expired: t('Je proefperiode is afgelopen. Kies een pakket om verder te gaan.'),
+    free: t('Gratis toegang als eigenaar van taskovsky. Geen betaling, geen einddatum, geen limieten.'),
   }[billing.status];
 
   return (
@@ -94,10 +95,10 @@ export default function Abonnement() {
         <p className="tk-billing-text">{statusText}</p>
         <div className="tk-usage">
           <span>
-            {t('AI-documenten deze maand')}: <strong>{billing.docsUsed}</strong> / {billing.docsLimit}
+            {t('AI-documenten deze maand')}: <strong>{billing.docsUsed}</strong>{billing.status !== 'free' && ` / ${billing.docsLimit}`}
           </span>
           <span>
-            {t('Spaces')}: <strong>{ws.spaces.length}</strong> / {billing.spacesLimit}
+            {t('Spaces')}: <strong>{ws.spaces.length}</strong>{billing.status !== 'free' && ` / ${billing.spacesLimit}`}
           </span>
         </div>
         {billing.status === 'active' && billing.isOwner && (
@@ -107,7 +108,7 @@ export default function Abonnement() {
         )}
       </section>
 
-      {!billing.isOwner ? (
+      {billing.status === 'free' ? null : !billing.isOwner ? (
         <p className="tk-muted">{t('Alleen de eigenaar kan het abonnement wijzigen.')}</p>
       ) : (
         <>

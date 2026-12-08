@@ -999,3 +999,5 @@
 .tk-access-list { display: flex; flex-direction: column; gap: 14px; margin: 14px 0; padding: 0; list-style: none; }
 .tk-access-customers { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0 28px; }
 .tk-access-customers select { max-width: 260px; }
+.tk-aiusage-scroll { overflow-x: auto; }
+.tk-aiusage-scroll .tk-table th, .tk-aiusage-scroll .tk-table td { white-space: nowrap; width: auto; }

@@ -10,7 +10,7 @@ export const PLANS = [
 
 export type PlanId = (typeof PLANS)[number]['id'];
 export type Interval = 'month' | 'year';
-export type BillingStatus = 'trial' | 'active' | 'canceled' | 'past_due' | 'expired';
+export type BillingStatus = 'trial' | 'active' | 'canceled' | 'past_due' | 'expired' | 'free';
 
 export const planById = (id: string) => PLANS.find((p) => p.id === id) ?? PLANS[1];
 
