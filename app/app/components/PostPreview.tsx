@@ -42,6 +42,15 @@ export default function PostPreview({ item }: { item: Pick<PostItem, 'file' | 'b
   if (!viewable) return <pre className="tk-post-text">{item.text || t('Van dit bestand is geen voorbeeld. Open het origineel om het te bekijken.')}</pre>;
   if (failed) return <p className="tk-muted">{t('Het bestand kon niet worden geopend.')}</p>;
   if (!url) return <p className="tk-muted">{t('Laden…')}</p>;
+  // Chrome op Android kan een pdf niet in de pagina tonen: dan een knop die hem in de pdf-lezer opent
+  if (item.file.mediaType === 'application/pdf' && navigator.pdfViewerEnabled === false)
+    return (
+      <p className="tk-pdf-open">
+        <a className="tk-btn primary" href={url} target="_blank" rel="noreferrer" download={item.file.name}>
+          {t('Openen')}
+        </a>
+      </p>
+    );
   return item.file.mediaType === 'application/pdf' ? (
     <iframe className="tk-post-doc" src={url} title={item.file.name} />
   ) : (

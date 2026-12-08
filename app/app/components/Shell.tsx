@@ -138,7 +138,16 @@ export default function Shell({ children }: { children: ReactNode }) {
             {t('De laatste betaling is mislukt. Controleer je betaalgegevens.')} →
           </Link>
         )}
-        {children}
+        {pathname === '/app' || /^\/app\/tickets\/[^/]+$/.test(pathname) ? (
+          children
+        ) : (
+          <>
+            <p className="tk-card tk-phone-only">
+              {t('Dit doe je op de computer.')} <Link href="/app">{t('Naar het overzicht')}</Link>
+            </p>
+            <div className="tk-desk">{children}</div>
+          </>
+        )}
       </main>
     </div>
   );

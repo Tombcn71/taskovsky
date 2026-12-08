@@ -9,6 +9,7 @@ import { byUrgency } from './lib/urgency';
 import type { Ticket } from './lib/types';
 import { StartCard } from './components/ui';
 import VoiceTicket from './components/VoiceTicket';
+import MobileHome from './components/MobileHome';
 
 /** Dashboard: in één oogopslag wat nieuw is, wat urgent is, jouw werk en met welke klanten we bezig zijn. */
 export default function Dashboard() {
@@ -51,6 +52,10 @@ export default function Dashboard() {
 
   return (
     <>
+      <div className="tk-phone-only">
+        <MobileHome />
+      </div>
+      <div className="tk-desk">
       <h1 className="tk-greet">{t('Goedemorgen, {name}', { name: me.name.split(' ')[0] })}</h1>
 
       <div className="tk-voice">
@@ -163,6 +168,7 @@ export default function Dashboard() {
         </section>
       )}
 
+      </div>
     </>
   );
 }

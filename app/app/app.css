@@ -1001,3 +1001,41 @@
 .tk-access-customers select { max-width: 260px; }
 .tk-aiusage-scroll { overflow-x: auto; }
 .tk-aiusage-scroll .tk-table th, .tk-aiusage-scroll .tk-table td { white-space: nowrap; width: auto; }
+
+/* ---------- telefoon: zien, antwoorden, toewijzen ---------- */
+.tk-phone-only { display: none !important; }
+.tk-ticketmore { display: flex; flex-direction: column; gap: 16px; }
+.tk-ticketmore:empty { display: none; }
+@media (max-width: 760px) {
+  .tk-phone-only { display: block !important; }
+  label.tk-massign.tk-phone-only { display: flex !important; flex-direction: column; gap: 8px; font-weight: 600; }
+  .tk-desk { display: none !important; }
+  /* geen zoekbalk, spacetabbladen en menukeuzes die alleen op de computer horen */
+  .tk-main .tk-header, .tk-main .tk-search-wrap, .tk-main .tk-search-box { display: none !important; }
+  .tk-side nav a:not([href="/app"]) { display: none !important; }
+  .tk-mhome { display: flex; flex-direction: column; gap: 20px; }
+  .tk-mhome h1 { margin: 0; font-size: 24px; }
+  .tk-mhome h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 17px; }
+  .tk-mhome h2 b { padding: 0 9px; border-radius: 999px; background: var(--purple-soft); color: var(--accent); font-size: 13px; line-height: 22px; }
+  .tk-mhome ul { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .tk-mcard { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r-card); background: var(--surface); }
+  .tk-mcard.urgent { border-left-color: var(--error); }
+  .tk-mcard a { display: flex; flex-direction: column; gap: 4px; padding: 14px; color: inherit; text-decoration: none; }
+  .tk-mcard small { color: var(--accent); font-weight: 600; }
+  .tk-mcard strong { color: var(--ink); font-size: 16px; line-height: 1.35; }
+  .tk-mcard span { display: flex; gap: 10px; font-size: 13px; color: var(--muted); }
+  .tk-mcard em { font-style: normal; }
+  .tk-mcard em.late { color: var(--error); font-weight: 600; }
+  .tk-mcard select { width: calc(100% - 28px); height: 44px; margin: 0 14px 14px; }
+  .tk-mmember { margin-bottom: 8px; }
+  .tk-mmember > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+  .tk-mmember > button span { margin-right: auto; }
+  .tk-mmember > button em { font-style: normal; font-size: 13px; color: var(--error); }
+  .tk-mmember > button b { font-size: 20px; }
+  .tk-mmember ul { margin-top: 8px; }
+  .tk-massign select { height: 44px; }
+  /* bijlage over het hele scherm, met Sluiten bovenaan */
+  .tk-ticket-split .tk-post-side { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; padding: 12px; background: var(--surface); }
+  .tk-ticket-split .tk-post-doc { flex: 1; width: 100%; height: auto; min-height: 0; max-height: none; object-fit: contain; }
+}
+.tk-pdf-open { display: flex; justify-content: center; padding: 40px 16px; }
