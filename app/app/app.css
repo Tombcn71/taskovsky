@@ -1035,3 +1035,17 @@
   .tk-ticket-split .tk-post-doc { flex: 1; width: 100%; height: auto; min-height: 0; max-height: none; object-fit: contain; }
 }
 .tk-pdf-open { display: flex; justify-content: center; padding: 40px 16px; }
+
+/* telefoon: team en tijd netjes (alleen smal scherm) */
+@media (max-width: 760px) {
+  /* team: naam bovenaan, daaronder status, rol, toegang en verwijderen op één regel */
+  .tk-list li:has(> .tk-row-actions) { flex-direction: column; align-items: stretch; gap: 10px; }
+  .tk-list li > .tk-row-actions { flex-wrap: wrap; justify-content: flex-start; }
+  .tk-row-actions select { flex: 1; min-width: 0; height: 40px; }
+  .tk-row-actions .tk-pill { order: -1; flex-basis: 100%; width: fit-content; max-width: fit-content; }
+  /* tijd: alle velden even breed, knop over de hele regel */
+  .tk-time-form { flex-direction: column; align-items: stretch; }
+  .tk-time-form label, .tk-time-form .tk-time-item, .tk-time-form .tk-time-note { flex: none; width: 100%; min-width: 0; }
+  .tk-time-form input, .tk-time-form select, .tk-time-form input[type="date"], .tk-time-form label:first-child input { width: 100%; height: 44px; }
+  .tk-time-form > button { width: 100%; height: 44px; }
+}
