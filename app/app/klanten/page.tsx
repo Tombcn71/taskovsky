@@ -48,7 +48,10 @@ export default function Klanten() {
               <label>
                 <input type="checkbox" checked={list.length > 0 && chosen.length === list.length} onChange={(e) => setChosen(e.target.checked ? list.map((c) => c.id) : [])} /> {t('Alles selecteren')}
               </label>
-              <button className="tk-btn primary" disabled={chosen.length === 0} onClick={() => setMailing(true)}>
+              <button className="tk-btn primary tk-withicon" disabled={chosen.length === 0} onClick={() => setMailing(true)}>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 6h18v12H3zM3 7l9 6 9-6" />
+                </svg>
                 {t('Mail sturen')} {chosen.length > 0 && `(${chosen.length})`}
               </button>
             </div>

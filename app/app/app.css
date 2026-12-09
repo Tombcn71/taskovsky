@@ -1081,3 +1081,4 @@
   /* het uitklapscherm: het volledige menu boven de balk */
   .tk-side.open { position: fixed; inset: 0 0 calc(64px + env(safe-area-inset-bottom, 0px)) 0; z-index: 50; height: auto; overflow-y: auto; background: var(--surface); }
 }
+.tk-withicon { display: inline-flex; align-items: center; gap: 8px; }
