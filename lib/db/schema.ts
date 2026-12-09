@@ -114,6 +114,8 @@ export const customers = pgTable(
     // omzetbelastingnummer (bij een eenmanszaak staat daar het BSN in) en land voor de controle van de nummers
     vatTaxNumber: text('vat_tax_number').notNull().default(''),
     iban: text('iban').notNull().default(''),
+    // afgemeld voor mailings: wordt alleen op de server gezet (via de afmeldlink)
+    mailingOptOut: boolean('mailing_opt_out').notNull().default(false),
     country: text('country').notNull().default('NL'),
     language: text('language').notNull().default('pl'),
     notes: text('notes').notNull().default(''),

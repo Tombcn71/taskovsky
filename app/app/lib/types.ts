@@ -107,6 +107,8 @@ export interface Customer {
   /** Omzetbelastingnummer (btw-aangifte); bij een eenmanszaak staat daar het BSN in. */
   vatTaxNumber?: string;
   iban?: string;
+  /** Afgemeld voor mailings (via de afmeldlink in de mail). */
+  mailingOptOut?: boolean;
   /** Land voor de controle van de nummers (leeg = Nederland). */
   country?: 'NL' | 'PL';
   language: CustomerLang;

@@ -140,6 +140,28 @@ export default function Shell({ children }: { children: ReactNode }) {
         )}
         {children}
       </main>
+
+      {/* telefoon: balk onderaan zoals bij een app; Meer opent het menu */}
+      <nav className="tk-tabbar" aria-label={t('Menu')}>
+        {[
+          { href: '/app', label: 'Dashboard', icon: 'M3 10l9-7 9 7v10a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1V10z', on: pathname === '/app' },
+          { href: '/app/tickets', label: 'Tickets', icon: 'M3 8a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 000-4V8z', on: pathname.startsWith('/app/tickets') },
+          { href: '/app/secretariaat', label: 'Secretariaat', icon: 'M3 6h18v12H3zM3 7l9 6 9-6', on: pathname.startsWith('/app/secretariaat') },
+        ].map((x) => (
+          <Link key={x.href} href={x.href} className={x.on && !menuOpen ? 'active' : ''} onClick={() => setMenuOpen(false)}>
+            <Icon d={x.icon} size={22} />
+            <span>{t(x.label)}</span>
+          </Link>
+        ))}
+        <button type="button" className={menuOpen ? 'active' : ''} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="2" />
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="19" cy="12" r="2" />
+          </svg>
+          <span>{t('Meer')}</span>
+        </button>
+      </nav>
     </div>
   );
 }

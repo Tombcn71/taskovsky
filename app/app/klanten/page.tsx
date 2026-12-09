@@ -7,13 +7,16 @@ import { useWorkspace } from '../lib/store';
 import { langLabel } from '../lib/customers';
 import { t } from '../lib/i18n';
 import CustomerForm from '../components/CustomerForm';
+import MailingDialog from '../components/MailingDialog';
 import { Empty, Modal, PageHead, StartCard } from '../components/ui';
 
 export default function Klanten() {
-  const { ws, space } = useWorkspace();
+  const { ws, space, isOwner } = useWorkspace();
   const router = useRouter();
   const [q, setQ] = useState('');
   const [adding, setAdding] = useState(false);
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [mailing, setMailing] = useState(false);
   const list = ws.customers.filter((c) => `${c.name} ${c.contact} ${c.city} ${c.kvk}`.toLowerCase().includes(q.toLowerCase()));
 
   return (
@@ -40,6 +43,16 @@ export default function Klanten() {
       ) : (
         <>
           <input className="tk-search" placeholder={t('Zoek op naam, contact, plaats of KvK')} value={q} onChange={(e) => setQ(e.target.value)} />
+          {isOwner && (
+            <div className="tk-queue-bar">
+              <label>
+                <input type="checkbox" checked={list.length > 0 && chosen.length === list.length} onChange={(e) => setChosen(e.target.checked ? list.map((c) => c.id) : [])} /> {t('Alles selecteren')}
+              </label>
+              <button className="tk-btn primary" disabled={chosen.length === 0} onClick={() => setMailing(true)}>
+                {t('Mail sturen')} {chosen.length > 0 && `(${chosen.length})`}
+              </button>
+            </div>
+          )}
           {list.length === 0 && <Empty>{t('Geen klanten gevonden.')}</Empty>}
           <div className="tk-cards">
             {list.map((c) => {
@@ -47,7 +60,17 @@ export default function Klanten() {
               const pids = new Set(projects.map((p) => p.id));
               const open = ws.tickets.filter((x) => pids.has(x.clientId) && x.status !== 'afgehandeld').length;
               return (
-                <Link key={c.id} href={`/app/klanten/${c.id}`} className="tk-card tk-client">
+                <Link key={c.id} href={`/app/klanten/${c.id}`} className="tk-card tk-client tk-pickable">
+                  {isOwner && (
+                    <input
+                      type="checkbox"
+                      className="tk-pick"
+                      aria-label={t('Selecteren')}
+                      checked={chosen.includes(c.id)}
+                      onClick={(e) => e.stopPropagation()}
+                      onChange={() => setChosen((l) => (l.includes(c.id) ? l.filter((x) => x !== c.id) : [...l, c.id]))}
+                    />
+                  )}
                   <span className="tk-client-kind">{t(c.kind)}</span>
                   <h3>{c.name}</h3>
                   <p className="tk-muted">{[c.contact, c.city].filter(Boolean).join(' · ') || '—'}</p>
@@ -61,6 +84,16 @@ export default function Klanten() {
             })}
           </div>
         </>
+      )}
+      {mailing && (
+        <MailingDialog
+          customers={ws.customers.filter((c) => chosen.includes(c.id))}
+          onClose={() => setMailing(false)}
+          onDone={() => {
+            setMailing(false);
+            setChosen([]);
+          }}
+        />
       )}
       <Modal open={adding} title={t('Nieuwe klant')} onClose={() => setAdding(false)}>
         <CustomerForm

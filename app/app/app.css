@@ -1065,3 +1065,19 @@
   .tk-mphoto { text-decoration: none; }
 }
 
+/* klanten aanvinken voor een mailing */
+.tk-pickable { position: relative; }
+.tk-pickable .tk-pick { position: absolute; top: 14px; right: 14px; width: 20px; height: 20px; cursor: pointer; }
+
+/* ---------- telefoon: balk onderaan, Meer opent het menu ---------- */
+.tk-tabbar { display: none; }
+@media (max-width: 760px) {
+  .tk-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; height: calc(64px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); border-top: 1px solid var(--line); background: var(--surface); }
+  .tk-tabbar a, .tk-tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .tk-tabbar .active { color: var(--accent); }
+  .tk-main { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  /* het hamburgermenu bovenaan is overbodig: Meer doet dat */
+  .tk-menu-btn { display: none; }
+  /* het uitklapscherm: het volledige menu boven de balk */
+  .tk-side.open { position: fixed; inset: 0 0 calc(64px + env(safe-area-inset-bottom, 0px)) 0; z-index: 50; height: auto; overflow-y: auto; background: var(--surface); }
+}

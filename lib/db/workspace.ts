@@ -291,8 +291,8 @@ export async function applyChanges(tenant: string, c: Changes, canSeeTax = true)
       stmts.push(
         upsert(
           customers,
-          c.customers.upsert.map(({ bsn, vatTaxNumber, ...x }) => ({ ...org, ...x, ...(canSeeTax ? { bsn, vatTaxNumber: vatTaxNumber ?? '' } : {}), country: x.country ?? 'NL', portalToken: x.portalToken ?? null })),
-          canSeeTax ? ['createdAt'] : ['createdAt', 'bsn', 'vatTaxNumber'],
+          c.customers.upsert.map(({ bsn, vatTaxNumber, mailingOptOut: _o, ...x }) => ({ ...org, ...x, ...(canSeeTax ? { bsn, vatTaxNumber: vatTaxNumber ?? '' } : {}), country: x.country ?? 'NL', portalToken: x.portalToken ?? null })),
+          canSeeTax ? ['createdAt', 'mailingOptOut'] : ['createdAt', 'mailingOptOut', 'bsn', 'vatTaxNumber'],
         ),
       );
     }
