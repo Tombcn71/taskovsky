@@ -59,6 +59,9 @@ export default function MobileHome() {
     <div className="tk-mhome">
       <h1>{t('Goedemorgen, {name}', { name: me.name.split(/[ @]/)[0] })}</h1>
       <VoiceTicket />
+      <Link href="/app/secretariaat" className="tk-btn outline tk-mphoto">
+        {t('Brief fotograferen')}
+      </Link>
 
       {isOwner && unassigned.length > 0 && (
         <section>

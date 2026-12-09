@@ -92,7 +92,7 @@ export default function Secretariaat() {
     <>
       <PageHead title={t('Secretariaat')} sub={space?.name} />
 
-      <UploadField multiple busy={busy > 0} label={t('Sleep je brief hierheen of klik om te kiezen')} hint={t('pdf, Word, Excel, tekst of foto. De AI leest afzender, datum, kenmerk, onderwerp en termijn uit.')} onFiles={add} />
+      <UploadField multiple camera busy={busy > 0} label={t('Sleep je brief hierheen of klik om te kiezen')} hint={t('pdf, Word, Excel, tekst of foto. De AI leest afzender, datum, kenmerk, onderwerp en termijn uit.')} onFiles={add} />
 
       <div className="tk-tabs">
         <button className={tab === 'inbox' ? 'active' : ''} onClick={() => setTab('inbox')}>

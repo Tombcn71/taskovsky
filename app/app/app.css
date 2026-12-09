@@ -1049,3 +1049,19 @@
   .tk-time-form input, .tk-time-form select, .tk-time-form input[type="date"], .tk-time-form label:first-child input { width: 100%; height: 44px; }
   .tk-time-form > button { width: 100%; height: 44px; }
 }
+
+/* foto maken: grote knop onder het uploadveld, alleen op de telefoon */
+.tk-camera.tk-phone-only { position: relative; display: none; }
+@media (max-width: 760px) {
+  .tk-camera.tk-phone-only { display: flex !important; align-items: center; justify-content: center; gap: 10px; height: 52px; margin: 0 20px 20px; cursor: pointer; }
+  .tk-bigdrop:has(.tk-camera) > label:first-child { padding-bottom: 14px; }
+  .tk-mphoto { display: flex; align-items: center; justify-content: center; height: 48px; }
+}
+.tk-bigdrop-phone { display: none; }
+@media (max-width: 760px) {
+  .tk-bigdrop:has(.tk-camera) .tk-bigdrop-idle { display: none; }
+  .tk-bigdrop:has(.tk-camera) .tk-bigdrop-phone { display: block; }
+  .tk-bigdrop:has(.tk-camera) .tk-bigdrop-over { display: none; }
+  .tk-mphoto { text-decoration: none; }
+}
+
