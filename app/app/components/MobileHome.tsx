@@ -60,6 +60,9 @@ export default function MobileHome() {
       <h1>{t('Goedemorgen, {name}', { name: me.name.split(/[ @]/)[0] })}</h1>
       <VoiceTicket />
       <Link href="/app/secretariaat" className="tk-btn outline tk-mphoto">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z" />
+        </svg>
         {t('Brief fotograferen')}
       </Link>
 

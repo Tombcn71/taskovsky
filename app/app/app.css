@@ -1055,7 +1055,7 @@
 @media (max-width: 760px) {
   .tk-camera.tk-phone-only { display: flex !important; align-items: center; justify-content: center; gap: 10px; height: 52px; margin: 0 20px 20px; cursor: pointer; }
   .tk-bigdrop:has(.tk-camera) > label:first-child { padding-bottom: 14px; }
-  .tk-mphoto { display: flex; align-items: center; justify-content: center; height: 48px; }
+  .tk-mphoto { display: flex; align-items: center; justify-content: center; gap: 10px; height: 48px; }
 }
 .tk-bigdrop-phone { display: none; }
 @media (max-width: 760px) {
